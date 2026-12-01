@@ -34,6 +34,11 @@ stute2021 · antonioli2019 · bias2020 (doi 10.1109/SP40000.2020.00093) · bluff
 
 Web sources carry an "Accessed: Nov. 16, 2026" date in segue.tex; re-check them before submission because vendor pages change.
 
+## IEEE Xplore search (2 Dec 2026)
+IEEE Xplore was searched through a web search restricted to ieeexplore.ieee.org (the site and its API are not reachable directly from the build environment).
+- Query: "Bluetooth multipoint audio handoff session migration between devices"
+- Finding: no relevant IEEE Xplore paper on playback handoff across phones with multipoint earbuds was returned (only unrelated conference programme pages). Two of segue.tex's existing references are IEEE publications (bias2020, IEEE S&P; faragher2015, IEEE JSAC). Repeat the search with other wording (e.g. "audio session transfer", "media continuity Android") before submission.
+
 ## Still to do before submission
 - [ ] Confirm bison2023 by hand.
 - [ ] Look up shacham2007 and chubby2006 the same way.
