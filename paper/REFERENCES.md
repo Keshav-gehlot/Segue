@@ -39,6 +39,12 @@ IEEE Xplore was searched through a web search restricted to ieeexplore.ieee.org 
 - Query: "Bluetooth multipoint audio handoff session migration between devices"
 - Finding: no relevant IEEE Xplore paper on playback handoff across phones with multipoint earbuds was returned (only unrelated conference programme pages). Two of segue.tex's existing references are IEEE publications (bias2020, IEEE S&P; faragher2015, IEEE JSAC). Repeat the search with other wording (e.g. "audio session transfer", "media continuity Android") before submission.
 
+## Google Scholar and ACM Digital Library search (2 Dec 2026)
+- Query: [Google Scholar, since 2018] audio playback handoff between smartphones bluetooth multipoint earbuds — no relevant academic paper on playback handoff across phones with multipoint earbuds (results were general Bluetooth/D2D surveys).
+- Query: [ACM DL] cross-device media playback handoff audio session migration smartphones — one related systems paper, confirmed in OpenAlex:
+  - J. Oh et al., "Migration of Web Applications with Seamless Execution", ACM VEE 2015. https://doi.org/10.1145/2731186.2731197 — saves and resumes a running web app's state on another device; consider adding next to Flux and Deep Shot in the session-migration row.
+- Conclusion: the searches support the paper's claim that third-party playback handoff under faults on multipoint earbuds is not covered in academic literature; re-run before submission.
+
 ## Still to do before submission
 - [ ] Confirm bison2023 by hand.
 - [ ] Look up shacham2007 and chubby2006 the same way.
