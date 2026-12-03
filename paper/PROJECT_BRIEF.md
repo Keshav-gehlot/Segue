@@ -22,7 +22,7 @@ Segue v0.4.0: no new UI features; reliability, a browser-based Spotify auth fall
 - Rotating the Segue Spotify client secret.
 
 ## Status (2 Dec 2026)
-- Target venue not confirmed yet: the agent will propose a Q1/Q2 venue and ask Keshav to confirm.
+- Target venue: IEEE Transactions on Mobile Computing (TMC, Q1); alternative IEEE Internet of Things Journal. Keshav decided 4 Dec 2026: all papers go to IEEE. segue.tex is in IEEEtran conference mode and must move to journal mode.
 
 ## Publication standard
 Written to the standard of a Q1/Q2 venue reviewer. Acceptance can never be guaranteed; the aim is that nothing a careful reviewer could reject it for is left unfixed.
