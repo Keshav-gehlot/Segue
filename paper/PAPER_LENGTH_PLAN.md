@@ -32,3 +32,13 @@
 4. **Nothing essential lives only in long-only material:** every claim in the abstract and contributions must be supported by material in the condensed version too.
 5. **Supplementary material** (separate file; doesn't count toward the page limit) receives proofs, extra experiments and implementation details, for both versions.
 6. **Check both builds whenever the paper changes:** compile both and record their page counts in SUBMISSION_CHECKLIST.md. Full must be ≤11; condensed must be ≤8 (aim for 7).
+
+## Builds (decided by Keshav, 4 Dec 2026)
+| Build | Command | Pages | Use |
+|---|---|---|---|
+| Master (full technical version) | `pdflatex segue_tmc` | 12 | Working master; all content |
+| 11-page submission version | `pdflatex -jobname=segue_tmc-11 "\def\ELEVEN{}\input{segue_tmc}"` | 10 | TMC target; survey table and full search method moved to the supplement, a 6-row closest-work table and a short search-method summary stay in the paper |
+| Condensed | `pdflatex -jobname=segue_tmc-short "\def\SHORT{}\input{segue_tmc}"` | 8 | Separate conference version |
+| Supplement | `pdflatex segue_supplement` | 3 | Table S1 (full comparison) and S2 (search method); reference numbers match the paper (shared `segue_refs.tex`) |
+
+IEEE Computer Society allows 12 pages for regular Transactions papers; check TMC's current instructions before submission. Protocol correctness and evaluation method are never cut to save space.

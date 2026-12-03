@@ -1,0 +1,79 @@
+% Segue -- IEEE TMC journal version (IEEEtran compsoc), derived from segue.tex on 3 Dec 2026.
+% Condensed: pdflatex -jobname=segue_tmc-short "\def\SHORT{}\input{segue_tmc}"
+% DRAFT: Section X contains placeholders that MUST be replaced by device
+% measurements before submission. Do not submit with \tbm cells remaining.
+% Revision 2 (16 Nov 2026): responds to an external review; see REVISION_NOTES.md.
+% The system was renamed from AutoPlay to Segue on 16 Nov 2026 (protocol labels AP2-* became SG2-*).
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\shortonly}[1]{\ifshortversion #1\fi}
+\newcommand{\KG}[1]{\textcolor{blue}{\textbf{[Keshav: #1]}}}
+\newcommand{\tbm}{\textcolor{red}{\textit{TBM}}}
+\newcommand{\draftnote}[1]{\textcolor{red}{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\renewcommand{\thetable}{S\arabic{table}}
+\begin{document}
+\title{Supplementary Material for ``Segue: Authenticated Playback Handoff Without Synchronized Clocks Between Android Phones Sharing Multipoint Earbuds''}
+\author{Keshav~Gehlot}
+\maketitle
+\section*{S1. Full Literature Comparison}
+Table~\ref{tab:s1} gives the feature-by-feature comparison summarised in the main paper. Reference numbers match the main paper.
+\begin{table*}[t]
+\caption{Surveyed Work and Its Limits for Exclusive Playback Handoff}
+\label{tab:s1}
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{2.2cm}L{3.4cm}YY@{}}
+\toprule
+\textbf{Theme} & \textbf{Work} & \textbf{Finding} & \textbf{Limit for this problem} \\
+\midrule
+Continuity protocols & Stute et al.~\cite{stute2021} & Tracking, DoS and MitM attacks on Apple Handoff, Universal Clipboard and Wi-Fi Password Sharing & Vendor protocol tied to one cloud account; user-initiated; no playback arbitration \\
+ & Martin et al.~\cite{martin2019} & Continuity BLE messages leak device and behavioural data; predictable sequence numbers defeat address randomisation & Privacy analysis only \\
+ & Heinze et al.~\cite{heinze2020} & MagicPairing lets a peripheral paired once be used with all of a user's Apple devices; fuzzing found implementation flaws & Requires vendor control of the peripheral and ecosystem \\
+\midrule
+Vendor audio switching & Apple~\cite{applesw}, Samsung~\cite{samsungsw}, Google~\cite{googlesw,fastpair} & Supported headsets follow the device on which the user starts audio or takes a call; Google's switching uses context (a call switches, a notification does not) & One vendor account and supported headsets; the user starts playback on the second device; behaviour under faults not documented \\
+\midrule
+Local transport & Antonioli et al.~\cite{antonioli2019} & Security analysis of Nearby Connections (Play Services 12.8.74); connection-manipulation and range-extension attacks & Proposes no countermeasures \\
+ & Yair and Cohen~\cite{quickshell2024} & Ten vulnerabilities in Google's Quick Share, including a forced Wi-Fi connection & Not peer reviewed; file-transfer app \\
+\midrule
+Bluetooth link security & \cite{bias2020,bluffs2023,blurtooth2020,happymitm2021,stealtooth2025} & Impersonation, broken session secrecy, cross-transport key abuse, missing key-change warnings, silent key overwrite & The link under an application cannot be assumed authenticated \\
+ & Gasteiger et al.~\cite{bison2023} & Attack on broadcast isochronous streams exploiting plaintext synchronisation metadata & Broadcast audio, not multipoint \\
+\midrule
+Session migration and patents & Shacham et al.~\cite{shacham2007,rfc5631} & SIP-based transfer of multimedia sessions between nearby devices & Needs SIP endpoints and control of the stream \\
+ & Flux~\cite{flux2015} & Migrates unmodified Android apps between devices using record and replay & Requires its Android-based system on both devices \\
+ & Nextbit Baton~\cite{baton2014} & Synchronised app state through the cloud so that an open app could be passed to another linked Android device & Required its CyanogenMod-based system build; user-initiated \\
+ & Deep Shot~\cite{deepshot2011} & Moves application state between devices via a camera-captured URI & User-initiated; apps must expose state \\
+ & Brudy et al.~\cite{brudy2019} & Taxonomy of 510 cross-device interaction papers & Survey; no protocol \\
+ & Patents~\cite{arora2015,zhang2006,trip2018} & Halting playback and resuming it at the same position on a media device; handing session state with a resume frame to another device; telling a headset to drop one connection and join another device & Mechanisms for transfer; the descriptions examined do not address loss, skew or crashes \\
+\midrule
+Exclusive ownership & Gray and Cheriton~\cite{gray1989} & Leases: time-limited rights that handle host and communication failures using physical clocks & Client--server caching; basis of our lease \\
+ & Chubby~\cite{chubby2006} & Lock service; sequencers carrying a lock generation number let servers reject stale holders & Needs a replicated service \\
+ & Raft~\cite{raft2014} & Consensus with majority quorums & Two phones have no majority under partition \\
+\midrule
+Media sync. & \cite{montagud2012,rfc7272} & Synchronised playout at several receivers & Handoff needs mutual exclusion, not synchrony \\
+\midrule
+Proximity & Faragher and Harle~\cite{faragher2015} & BLE fingerprinting; RSSI is highly susceptible to fast fading & Needs beacon infrastructure \\
+ & Leith and Farrell~\cite{leith2020} & On a bus, reported attenuation need not increase with distance; detection rate depended only weakly on distance & Signal strength alone cannot trigger handoff \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+\section*{S2. Search Method}
+\textbf{Search method and limits.} In November 2026 we searched with a general web search engine and a research-paper index covering arXiv and biomedical literature, on Bluetooth multipoint and audio handover, continuity-protocol security, Nearby Connections, session and task migration, leases and fencing, media synchronisation and Bluetooth proximity. We then ran site-restricted searches of IEEE Xplore, the ACM Digital Library and Google Patents with the queries ``multipoint Bluetooth headset audio source switching between smartphones'', ``cross-device media playback handoff headphones mobile phones'', ``automatically transfer media playback position between two mobile devices sharing a bluetooth headset'' and ``Bluetooth headset connection switching between multiple source devices based on audio activity'', and read vendor documentation. These searches went through a web search engine rather than the databases' own interfaces, and Scopus was not searched, so the absence claim remains provisional.
+
+\input{segue_refs}
+\end{document}
