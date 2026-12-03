@@ -24,6 +24,7 @@ Segue v0.4.0: no new UI features; reliability, a browser-based Spotify auth fall
 ## Status (2 Dec 2026)
 - Target venue: IEEE Transactions on Mobile Computing (TMC, Q1); alternative IEEE Internet of Things Journal. Keshav decided 4 Dec 2026: all papers go to IEEE. segue.tex is in IEEEtran conference mode and must move to the Computer Society journal template: 12 pages incl. references and bios (≤18 with US$220/page charges), abstract 100–200 words, AI-use statement in Acknowledgments. Rules in paper/IEEE_AUTHOR_GUIDELINES.md (read 4 Dec 2026).
 - Length (Keshav, 4 Dec 2026): full paper ≤11 pages, with a condensed 7–8-page version built from the same source – see PAPER_LENGTH_PLAN.md in the paper folder.
+- Ethics and publication practice (Keshav, 4 Dec 2026): follow ETHICS_AND_INTEGRITY.md in the paper folder (FFP, ICMJE authorship, AI disclosure, COI, IEC approval and consent where people take part, coordinated disclosure, pre-registered hypotheses, statistics and artifact practice).
 
 ## Publication standard
 Written to the standard of a Q1/Q2 venue reviewer. Acceptance can never be guaranteed; the aim is that nothing a careful reviewer could reject it for is left unfixed.
