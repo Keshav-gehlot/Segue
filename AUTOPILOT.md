@@ -3,7 +3,7 @@
 - Target venue: IEEE Transactions on Mobile Computing (Q1; rolling, no fixed deadline; IEEE Computer Society journal template; 12 pages incl. references and bios; single-anonymized, do not anonymise)
 - Readiness: draft
 - [x] 1. Add Ethical Considerations, Acknowledgments (AI-use + COI) and threats to validity (all four) to paper/segue_tmc.tex; keep 12 / 10 / 8 page counts.
-- [ ] 2. Switch paper/segue_tmc.tex from IEEEtran journal mode to the IEEE Computer Society journal template (compsoc) and re-check all four page counts.
+- [ ] 2. Replace the \KG biography placeholder and check the compsoc front matter (keywords, index terms, bios) against paper/IEEE_AUTHOR_GUIDELINES.md.
 - [ ] 3. Data and code availability: one-command reproduction script and a README table mapping every figure/table to the script that makes it; pin dependency versions.
 - [ ] 4. Model the coordinator rules (R1–R7) in TLA+ or a small explicit-state checker for two devices, matching the paper's "model checking is future work" limitation.
 - [ ] 5. Draft the Tamarin/ProVerif model of the SAS enrolment + handshake (paper states formal verification is not yet done).
