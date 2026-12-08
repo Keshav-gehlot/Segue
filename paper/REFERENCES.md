@@ -45,6 +45,14 @@ IEEE Xplore was searched through a web search restricted to ieeexplore.ieee.org 
   - J. Oh et al., "Migration of Web Applications with Seamless Execution", ACM VEE 2015. https://doi.org/10.1145/2731186.2731197 — saves and resumes a running web app's state on another device; consider adding next to Flux and Deep Shot in the session-migration row.
 - Conclusion: the searches support the paper's claim that third-party playback handoff under faults on multipoint earbuds is not covered in academic literature; re-run before submission.
 
+## 2021+ reference rule (9 Dec 2026)
+Keshav's rule: cite work from 2021 or later; an older entry stays only as the original source of an algorithm, technology or standard, or as named closest prior art. Audit of `segue_refs.tex` (identical list in `segue.tex`): 42 entries, 20 from 2021 or undated web/vendor sources, 22 older. All 22 older entries are kept, no paper text changed:
+- Algorithms and standards (original sources): gray1989 (leases), chubby2006, raft2014, vaudenay2005 (short authenticated strings), sigma2003, rfc5869 (HKDF), rfc5631 and shacham2007 (SIP session mobility), rfc7272 and montagud2012 (inter-destination media sync).
+- Base paper and named prior art in the comparison tables: antonioli2019 (base paper B), martin2019, heinze2020, flux2015, baton2014, deepshot2011, brudy2019, faragher2015.
+- Out-of-scope Bluetooth attacks named by name: bias2020, blurtooth2020.
+- Patents (prior art by priority date): zhang2006, arora2015, trip2018.
+- A 2021 BLE proximity paper (Su et al., IEEE Access 2021) was considered beside faragher2015 and not added: only its metadata was checked, so the table row could not state what it shows.
+
 ## Still to do before submission
 - [ ] Confirm bison2023 by hand.
 - [ ] Look up shacham2007 and chubby2006 the same way.
