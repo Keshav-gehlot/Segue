@@ -105,6 +105,11 @@ Things to know:
 - Spotify takes longer to start than the test track, so expect a gap of about a second.
 - This part has not been tried on real devices yet. If it misbehaves, export the logs: they record every Spotify state change
   and every command Segue sent.
+- **Approval without the Spotify app (browser fallback).** Segue opens Spotify's approval through the Spotify Auth
+  library's `LoginActivity`. That library tries the Spotify app first. If it can't (the app is missing or doesn't answer),
+  it shows a browser login (Custom Tabs) and returns to `segue://callback`. Segue has no code of its own for this. Check it
+  once on a device where Spotify is uninstalled or disabled: tap the Spotify approval button. A browser login should open,
+  and after signing in you should come back to Segue with approval granted. Note in the logs whether it worked.
 
 ## 5. Automated test runs
 
