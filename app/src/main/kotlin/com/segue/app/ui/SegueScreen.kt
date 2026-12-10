@@ -28,9 +28,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.hazeGlass
 import dev.chrisbanes.haze.hazeSource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -184,8 +184,9 @@ fun SegueScreen(ui: UiModel, act: UiActions) {
 }
 
 /**
- * Floating pill nav bar on liquid glass: Haze backdrop blur, a diagonal sheen and a specular rim
- * brighter at the top-left. The selected tab widens into a labelled pill on a spring.
+ * Floating pill nav bar on liquid glass (Haze Glass): the rim refracts what scrolls behind it, the
+ * centre stays flat and lightly frosted, with a specular rim. Older Android gets a tinted fallback.
+ * The selected tab widens into a labelled pill on a spring.
  */
 @Composable
 private fun GlassNavBar(haze: HazeState, selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier) {
@@ -193,29 +194,17 @@ private fun GlassNavBar(haze: HazeState, selected: Tab, onSelect: (Tab) -> Unit,
     val dark = isSystemInDarkTheme()
     val shape = RoundedCornerShape(50)
     val base = cs.surfaceContainer
-    val rimHi = Color.White.copy(alpha = if (dark) 0.28f else 0.85f)
-    val rimLo = Color.White.copy(alpha = if (dark) 0.06f else 0.25f)
-    val sheen = Color.White.copy(alpha = if (dark) 0.07f else 0.22f)
+    val glass = remember(base, dark) {
+        GlassStyle.regular.then {
+            shape(shape)
+            tint(base.copy(alpha = if (dark) 0.30f else 0.26f))
+            fallbackColor(base.copy(alpha = 0.94f))
+        }
+    }
     Row(
         modifier
             .shadow(18.dp, shape, ambientColor = Color.Black.copy(alpha = 0.18f), spotColor = Color.Black.copy(alpha = 0.22f))
-            .clip(shape)
-            .hazeEffect(haze, HazeStyle(
-                backgroundColor = base,
-                tint = HazeTint(base.copy(alpha = if (dark) 0.62f else 0.66f)),
-                blurRadius = 22.dp,
-                noiseFactor = 0.04f,
-                fallbackTint = HazeTint(base.copy(alpha = 0.94f)),
-            ))
-            .drawWithContent {
-                drawRect(Brush.linearGradient(listOf(sheen, Color.Transparent), Offset.Zero, Offset(size.width * 0.6f, size.height)))
-                drawContent()
-                drawOutline(
-                    shape.createOutline(size, layoutDirection, this),
-                    Brush.linearGradient(listOf(rimHi, rimLo, rimHi.copy(alpha = rimHi.alpha * 0.4f)), Offset.Zero, Offset(size.width, size.height)),
-                    style = Stroke(width = 1.dp.toPx()),
-                )
-            }
+            .hazeGlass(input = HazeInput.Sources(haze), style = glass)
             .selectableGroup()
             .height(68.dp)
             .padding(horizontal = 10.dp),

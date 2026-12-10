@@ -1,14 +1,14 @@
 # Checked against release notes on 2026-11-16. AGP 9.1 needs Gradle >= 9.3.1 and supports
 # compileSdk 37; Compose 1.12 (BOM 2026.08.00) requires compileSdk 37 and AGP >= 9.1.1.
 [versions]
-agp = "9.1.1"
-kotlin = "2.3.10"
-composeBom = "2026.08.00"
+agp = "9.5.3"
+kotlin = "2.5.0"
+composeBom = "2026.12.00"
 activityCompose = "1.13.0"
-playServicesNearby = "19.5.0"
-gson = "2.11.0"
-androidxBrowser = "1.8.0"
-haze = "1.7.3"
+playServicesNearby = "19.5.1"
+gson = "2.15.0"
+androidxBrowser = "1.10.0"
+haze = "2.2.0"
 
 [libraries]
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -19,6 +19,7 @@ play-services-nearby = { group = "com.google.android.gms", name = "play-services
 androidx-browser = { group = "androidx.browser", name = "browser", version.ref = "androidxBrowser" }
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 haze = { group = "dev.chrisbanes.haze", name = "haze", version.ref = "haze" }
+haze-glass = { group = "dev.chrisbanes.haze", name = "haze-glass", version.ref = "haze" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

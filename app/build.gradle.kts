@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "com.segue.app"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.segue.app"
@@ -52,6 +54,7 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
     implementation(libs.haze)
+    implementation(libs.haze.glass)
     implementation(libs.activity.compose)
     implementation(libs.play.services.nearby)
     // Spotify App Remote SDK: distributed as a file only (see app/libs/README.md). It needs Gson at run time.
