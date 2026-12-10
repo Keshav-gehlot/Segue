@@ -2,6 +2,10 @@ package com.segue.app.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.material3.Shapes
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -15,11 +19,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialExpressiveTheme
-import androidx.compose.material3.MaterialShapes
-import androidx.compose.material3.MotionScheme
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
@@ -99,16 +98,39 @@ import com.segue.engine.EngineState
 import com.segue.engine.PairingView
 import com.segue.engine.PeerView
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SegueTheme(content: @Composable () -> Unit) {
     val ctx = LocalContext.current
-    // Material 3 Expressive: wallpaper colour, spring-based motion scheme, roomier shapes.
-    MaterialExpressiveTheme(
+    // Material 3 Expressive proportions on wallpaper colour. The Expressive theme API is still
+    // internal in this Compose release, so motion uses the springs below.
+    MaterialTheme(
         colorScheme = if (isSystemInDarkTheme()) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx),
-        motionScheme = MotionScheme.expressive(),
+        shapes = Shapes(
+            extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(20.dp),
+            large = RoundedCornerShape(28.dp), extraLarge = RoundedCornerShape(36.dp)
+        ),
         content = content
     )
+}
+
+/** Expressive-style springs: a bouncy one for movement, a fast settled one for colour. */
+private fun <T> spatialSpring() = spring<T>(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow)
+private fun <T> effectsSpring() = spring<T>(dampingRatio = 1f, stiffness = Spring.StiffnessMedium)
+
+/** Nine-scallop "cookie" outline, like Material's Cookie9Sided shape, drawn as a smooth polar curve. */
+private val CookieShape = GenericShape { size, _ ->
+    val cx = size.width / 2f
+    val cy = size.height / 2f
+    val r = minOf(cx, cy) / 1.08f
+    val steps = 180
+    for (i in 0..steps) {
+        val t = (i.toFloat() / steps) * 2f * Math.PI.toFloat()
+        val rr = r * (1f + 0.08f * kotlin.math.cos(9f * t))
+        val x = cx + rr * kotlin.math.cos(t)
+        val y = cy + rr * kotlin.math.sin(t)
+        if (i == 0) moveTo(x, y) else lineTo(x, y)
+    }
+    close()
 }
 
 private enum class Tab(val label: String, val icon: ImageVector) {
@@ -202,12 +224,12 @@ private fun GlassNavBar(haze: HazeState, selected: Tab, onSelect: (Tab) -> Unit,
     ) {
         for (t in Tab.entries) {
             val on = t == selected
-            val bg by animateColorAsState(if (on) cs.primary else Color.Transparent, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "navbg")
-            val fg by animateColorAsState(if (on) cs.onPrimary else cs.onSurfaceVariant, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "navfg")
+            val bg by animateColorAsState(if (on) cs.primary else Color.Transparent, effectsSpring(), label = "navbg")
+            val fg by animateColorAsState(if (on) cs.onPrimary else cs.onSurfaceVariant, effectsSpring(), label = "navfg")
             Row(
                 Modifier.clip(shape).background(bg)
                     .selectable(selected = on, role = Role.Tab, onClick = { onSelect(t) })
-                    .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())
+                    .animateContentSize(spatialSpring())
                     .heightIn(min = 48.dp)
                     .padding(horizontal = if (on) 18.dp else 14.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -393,7 +415,7 @@ private fun MainControls(s: EngineState, extras: UiExtras, act: UiActions) {
         // music plays here, and settles into a rounded square when paused.
         val spin = rememberInfiniteTransition(label = "spin")
         val angle by spin.animateFloat(0f, 360f, infiniteRepeatable(tween(12_000, easing = LinearEasing)), label = "angle")
-        val shape = if (s.playing) MaterialShapes.Cookie9Sided.toShape() else RoundedCornerShape(22.dp)
+        val shape = if (s.playing) CookieShape else RoundedCornerShape(22.dp)
         Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
             Surface(
                 onClick = { if (s.playing) act.pause() else act.play() },
