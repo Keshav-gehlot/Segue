@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- minSdk is 31, so the widget follows the wallpaper palette like the app's dynamic colour. -->
+    <color name="widget_surface">@android:color/system_neutral1_50</color>
+    <color name="widget_on_surface">@android:color/system_neutral1_900</color>
+    <color name="widget_on_surface_variant">@android:color/system_neutral2_700</color>
+    <color name="widget_accent">@android:color/system_accent1_600</color>
+    <color name="widget_on_accent">@android:color/system_accent1_0</color>
+    <color name="widget_accent_container">@android:color/system_accent3_100</color>
+    <color name="widget_on_accent_container">@android:color/system_accent3_900</color>
+</resources>

@@ -4,4 +4,11 @@
     <string name="channel_status">Segue status</string>
     <string name="channel_status_desc">Shown while Segue keeps your phones in sync</string>
     <string name="stop">Stop</string>
+    <string name="widget_description">Where your music is playing, with play/pause and Move here</string>
+    <string name="widget_off">Segue is off</string>
+    <string name="widget_off_detail">Tap to open Segue</string>
+    <string name="widget_connected">%1$d of %2$d devices connected</string>
+    <string name="widget_play">Play here</string>
+    <string name="widget_pause">Pause</string>
+    <string name="widget_pull">Move it here</string>
 </resources>

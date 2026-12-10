@@ -12,8 +12,8 @@ android {
         applicationId = "com.segue.app"
         minSdk = 31
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.4.0"
+        versionCode = 8
+        versionName = "0.5.0"
         // Redirect URI of the Spotify developer app, segue://callback: the Spotify Auth library's
         // LoginActivity receives it.
         manifestPlaceholders["redirectSchemeName"] = "segue"
@@ -51,6 +51,7 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
+    implementation(libs.haze)
     implementation(libs.activity.compose)
     implementation(libs.play.services.nearby)
     // Spotify App Remote SDK: distributed as a file only (see app/libs/README.md). It needs Gson at run time.

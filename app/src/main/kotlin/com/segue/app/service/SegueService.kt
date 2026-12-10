@@ -1,5 +1,6 @@
 package com.segue.app.service
 
+import com.segue.app.widget.NowPlayingWidget
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
@@ -102,6 +103,7 @@ class SegueService : Service(), EngineListener {
 
     override fun onCreate() {
         super.onCreate()
+        current = this
         Notifications.createChannel(this)
         scheduler = ExecutorScheduler("segue-engine", { SystemClock.elapsedRealtime() }) { Log.e(TAG, "engine error", it) }
         eventLog = EventLogFile.open(this)
@@ -190,6 +192,17 @@ class SegueService : Service(), EngineListener {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            // Widget buttons. Only act when the engine is up; otherwise fall through to a normal start.
+            ACTION_PLAY_PAUSE -> if (this::engine.isInitialized) {
+                if (lastState?.playing == true) engine.pause() else engine.play()
+                return START_STICKY
+            }
+            ACTION_PULL -> if (this::engine.isInitialized) {
+                engine.pullHere()
+                return START_STICKY
+            }
+        }
         if (intent?.action == ACTION_STOP) {
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
@@ -220,6 +233,8 @@ class SegueService : Service(), EngineListener {
         transport.shutdown()
         media?.release()
         main.postDelayed({ scheduler.shutdown(); eventLog?.close() }, 500)
+        current = null
+        NowPlayingWidget.refresh(this, null)
         super.onDestroy()
     }
 
@@ -233,6 +248,7 @@ class SegueService : Service(), EngineListener {
             val s = Notifications.summary(state)
             if (s != lastSummary) {
                 lastSummary = s
+                NowPlayingWidget.refresh(this, state)
                 getSystemService(NotificationManager::class.java)
                     .notify(Notifications.ID, Notifications.build(this, state, media?.token))
             }
@@ -311,6 +327,11 @@ class SegueService : Service(), EngineListener {
 
     companion object {
         const val ACTION_STOP = "com.segue.app.STOP"
+        const val ACTION_PLAY_PAUSE = "com.segue.app.PLAY_PAUSE"
+        const val ACTION_PULL = "com.segue.app.PULL"
+
+        /** The running service, for the home-screen widget's initial render. */
+        @Volatile var current: SegueService? = null; private set
         private const val TAG = "SegueService"
         private const val PREFS = "segue"
         private const val KEY_TEST_MODE = "test_mode"

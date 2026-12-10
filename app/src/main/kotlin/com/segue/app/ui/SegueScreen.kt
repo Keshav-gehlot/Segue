@@ -1,13 +1,41 @@
 package com.segue.app.ui
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.toShape
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -39,11 +67,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -53,7 +78,6 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -75,11 +99,14 @@ import com.segue.engine.EngineState
 import com.segue.engine.PairingView
 import com.segue.engine.PeerView
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SegueTheme(content: @Composable () -> Unit) {
     val ctx = LocalContext.current
-    MaterialTheme(
+    // Material 3 Expressive: wallpaper colour, spring-based motion scheme, roomier shapes.
+    MaterialExpressiveTheme(
         colorScheme = if (isSystemInDarkTheme()) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx),
+        motionScheme = MotionScheme.expressive(),
         content = content
     )
 }
@@ -95,22 +122,13 @@ fun SegueScreen(ui: UiModel, act: UiActions) {
     var tab by rememberSaveable { mutableStateOf(Tab.LISTEN) }
     val s = ui.state
     val ready = ui.missingPermissions.isEmpty() && ui.serviceRunning && s != null
-    Scaffold(
-        bottomBar = {
-            if (ready) NavigationBar {
-                for (t in Tab.entries) {
-                    NavigationBarItem(
-                        selected = tab == t,
-                        onClick = { tab = t },
-                        icon = { Icon(t.icon, contentDescription = null) },
-                        label = { Text(t.label) }
-                    )
-                }
-            }
-        }
-    ) { inner ->
+    val haze = remember { HazeState() }
+    val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
         Column(
-            Modifier.fillMaxSize().padding(inner).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+            Modifier.fillMaxSize().hazeSource(haze).background(MaterialTheme.colorScheme.surface)
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Header(if (ready) tab.label else "Segue", s?.label)
@@ -136,7 +154,70 @@ fun SegueScreen(ui: UiModel, act: UiActions) {
                     PairingDialog(s.pairing, act)
                 }
             }
-            Spacer(Modifier.height(8.dp))
+            // Room to scroll the last card clear of the floating bar.
+            Spacer(Modifier.height(if (ready) 68.dp + navInset + 24.dp else navInset + 8.dp))
+        }
+        if (ready) GlassNavBar(haze, tab, { tab = it }, Modifier.align(Alignment.BottomCenter).padding(bottom = navInset + 12.dp))
+    }
+}
+
+/**
+ * Floating pill nav bar on liquid glass: Haze backdrop blur, a diagonal sheen and a specular rim
+ * brighter at the top-left. The selected tab widens into a labelled pill on a spring.
+ */
+@Composable
+private fun GlassNavBar(haze: HazeState, selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier) {
+    val cs = MaterialTheme.colorScheme
+    val dark = isSystemInDarkTheme()
+    val shape = RoundedCornerShape(50)
+    val base = cs.surfaceContainer
+    val rimHi = Color.White.copy(alpha = if (dark) 0.28f else 0.85f)
+    val rimLo = Color.White.copy(alpha = if (dark) 0.06f else 0.25f)
+    val sheen = Color.White.copy(alpha = if (dark) 0.07f else 0.22f)
+    Row(
+        modifier
+            .shadow(18.dp, shape, ambientColor = Color.Black.copy(alpha = 0.18f), spotColor = Color.Black.copy(alpha = 0.22f))
+            .clip(shape)
+            .hazeEffect(haze, HazeStyle(
+                backgroundColor = base,
+                tint = HazeTint(base.copy(alpha = if (dark) 0.62f else 0.66f)),
+                blurRadius = 22.dp,
+                noiseFactor = 0.04f,
+                fallbackTint = HazeTint(base.copy(alpha = 0.94f)),
+            ))
+            .drawWithContent {
+                drawRect(Brush.linearGradient(listOf(sheen, Color.Transparent), Offset.Zero, Offset(size.width * 0.6f, size.height)))
+                drawContent()
+                drawOutline(
+                    shape.createOutline(size, layoutDirection, this),
+                    Brush.linearGradient(listOf(rimHi, rimLo, rimHi.copy(alpha = rimHi.alpha * 0.4f)), Offset.Zero, Offset(size.width, size.height)),
+                    style = Stroke(width = 1.dp.toPx()),
+                )
+            }
+            .selectableGroup()
+            .height(68.dp)
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        for (t in Tab.entries) {
+            val on = t == selected
+            val bg by animateColorAsState(if (on) cs.primary else Color.Transparent, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "navbg")
+            val fg by animateColorAsState(if (on) cs.onPrimary else cs.onSurfaceVariant, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "navfg")
+            Row(
+                Modifier.clip(shape).background(bg)
+                    .selectable(selected = on, role = Role.Tab, onClick = { onSelect(t) })
+                    .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = if (on) 18.dp else 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(t.icon, contentDescription = if (on) null else t.label, tint = fg)
+                if (on) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(t.label, color = fg, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                }
+            }
         }
     }
 }
@@ -257,8 +338,8 @@ private fun NowPlaying(s: EngineState, extras: UiExtras, act: UiActions) {
     val (title, subtitle) = Describe.track(extras)
     val busy = Describe.busy(s)
     Box(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
-            .background(Brush.linearGradient(listOf(cs.primaryContainer, cs.tertiaryContainer)))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(36.dp))
+            .background(cs.primaryContainer)
             .padding(20.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -297,24 +378,33 @@ private fun NowPlaying(s: EngineState, extras: UiExtras, act: UiActions) {
 
 @Composable
 private fun MainControls(s: EngineState, extras: UiExtras, act: UiActions) {
+    val ctx = LocalContext.current
+    // Respect "Remove animations": no spinning when the system animator scale is 0.
+    val animationsOn = remember {
+        android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
+    }
     val where = Describe.where(s)
     val sp = extras.spotify
     val canPlay = sp == null || sp.connected
     val idle = s.phase == "IDLE"
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         // Round play/pause button
-        Surface(
-            onClick = { if (s.playing) act.pause() else act.play() },
-            enabled = idle && (s.playing || canPlay),
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-            modifier = Modifier.size(64.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(if (s.playing) SegueIcons.Pause else SegueIcons.Play, contentDescription = if (s.playing) "Pause" else "Play here",
-                    modifier = Modifier.size(32.dp))
-            }
+        // Expressive signature: a scalloped "cookie" play button that turns like a record while
+        // music plays here, and settles into a rounded square when paused.
+        val spin = rememberInfiniteTransition(label = "spin")
+        val angle by spin.animateFloat(0f, 360f, infiniteRepeatable(tween(12_000, easing = LinearEasing)), label = "angle")
+        val shape = if (s.playing) MaterialShapes.Cookie9Sided.toShape() else RoundedCornerShape(22.dp)
+        Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
+            Surface(
+                onClick = { if (s.playing) act.pause() else act.play() },
+                enabled = idle && (s.playing || canPlay),
+                shape = shape,
+                color = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(72.dp).graphicsLayer { rotationZ = if (s.playing && animationsOn) angle else 0f }
+            ) {}
+            Icon(if (s.playing) SegueIcons.Pause else SegueIcons.Play, contentDescription = if (s.playing) "Pause" else "Play here",
+                tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(32.dp))
         }
         Column(Modifier.weight(1f)) {
             when {
