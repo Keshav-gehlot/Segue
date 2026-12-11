@@ -1,0 +1,5 @@
+# Python packages for scripts/ (checked with Python 3.13 on 12 Dec 2026).
+# make_figures.py needs matplotlib; measure_audio.py needs numpy;
+# analyze_handoffs.py and paper_tables.py use the standard library only.
+matplotlib==3.11.2
+numpy==2.5.3

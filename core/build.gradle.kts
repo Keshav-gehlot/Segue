@@ -30,4 +30,12 @@ val experiments by tasks.registering(JavaExec::class) {
     args("50000", layout.buildDirectory.dir("results").get().asFile.path)
 }
 
+val securityExperiments by tasks.registering(JavaExec::class) {
+    group = "verification"
+    description = "Reproduce the paper's security tests (writes build/results/security.csv)."
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("com.segue.sim.SecurityExperimentsKt")
+    args(layout.buildDirectory.dir("results").get().asFile.path)
+}
+
 tasks.named("check") { dependsOn(selfTest) }

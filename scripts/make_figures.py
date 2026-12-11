@@ -1,4 +1,4 @@
-"""Regenerates the paper figures from results/handoff_sim.csv. Usage: python3 scripts/make_figures.py"""
+"""Regenerates the paper figures (300 dpi) from results/handoff_sim.csv. Usage: python3 scripts/make_figures.py"""
 import csv, os
 import matplotlib
 matplotlib.use("Agg")
@@ -52,8 +52,11 @@ h, l = axes[0].get_legend_handles_labels()
 fig.legend(h, l, loc="lower center", ncol=4, frameon=False, fontsize=9)
 fig.tight_layout(rect=(0, 0.07, 1, 1))
 out = os.path.join(ROOT, "results", "figures", "fig_ablation.png")
-fig.savefig(out, dpi=200, facecolor=SURF)
+fig.savefig(out, dpi=300, facecolor=SURF)
 print("wrote", out)
+import shutil
+shutil.copyfile(out, os.path.join(ROOT, "paper", "fig_ablation.png"))  # the copy the paper includes
+print("copied to paper/fig_ablation.png")
 
 fig, ax = plt.subplots(figsize=(6.2, 4.0), facecolor=SURF)
 for v, label, c, m in SERIES:
@@ -63,5 +66,5 @@ style(ax, "Dual playback when the coordinator process dies", "Per-phone crash pr
 ax.legend(frameon=False, fontsize=8.5, loc="upper left")
 fig.tight_layout()
 out = os.path.join(ROOT, "results", "figures", "fig_crash.png")
-fig.savefig(out, dpi=200, facecolor=SURF)
+fig.savefig(out, dpi=300, facecolor=SURF)
 print("wrote", out)

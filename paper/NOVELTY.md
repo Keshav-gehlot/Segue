@@ -27,5 +27,13 @@ The contribution is a **stated safety property, a lease protocol adapted to this
 - **OpenAlex:** Bluetooth multipoint audio handoff smartphones (nothing relevant).
 - **Web:** exclusive playback across phones with multipoint earbuds (only vendor features and news).
 
+## Searches (12 Dec 2026, research run)
+OpenAlex, works published from 1 Jun 2024, 8 results per query; titles read only (no abstracts or full texts):
+- "multipoint bluetooth earbuds audio handoff between phones": 1 result, unrelated (Wi-Fi 8).
+- "exclusive audio playback ownership multiple devices lease": nothing on the topic (market reports, copyright, cinema).
+- "cross-device media session handoff android": nothing on playback handoff; session-hijacking and Android permission papers only.
+- "bluetooth audio switching multiple source devices": A2DP/LE Audio surveys and audio-acquisition platforms. One title to skim before submission: "Real-Time Audio Stream Aggregation in Bluetooth Personal Networks" (2025, doi:10.30525/978-9934-26-597-6-25); from the title it is aggregation, not exclusive handoff, but it was not opened.
+Google Scholar, IEEE Xplore and ACM DL were not searched in this run. None of these results meets the kill criterion; that says nothing about sources that were not searched.
+
 ## Kill criterion
 If a paper or a shipped feature already guarantees single-player safety across accounts on unmodified phones under loss and clock skew, Segue narrows to the security fixes plus the measured campaign.

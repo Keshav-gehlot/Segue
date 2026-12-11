@@ -5,7 +5,7 @@ Status 3 Dec 2026. ✅ done and recorded · ❌ open (task named) · ⏳ waits o
 ## Venue and format
 - ✅ Target venue: IEEE Transactions on Mobile Computing (alt. IEEE IoT Journal)
 - ✅ IEEE Computer Society journal template (compsoc)
-- ✅ Page counts (6 Dec 2026): 12-page master 12; 11-page submission build 10; condensed 8; supplement 3. Limits: submission ≤11 (TMC 12 incl. references and bios), condensed 7–8
+- ✅ Page counts (12 Dec 2026, rebuilt by `scripts/reproduce.sh`): 12-page master 12; 11-page submission build 10; condensed 8; supplement 3. Limits: submission ≤11 (TMC 12 incl. references and bios), condensed 7–8
 - ✅ Abstract 190 words after the 3 Dec 2026 cut (was 271; TMC 100–200), no maths or citations
 - ❌ Device campaign (real phones and earbuds) — BLOCKED: needs Keshav (and ethics approval if other people take part; draft in docs/ethics/)
 - ❌ Handshake formally verified (paper says it is not yet)
@@ -30,6 +30,6 @@ Status 3 Dec 2026. ✅ done and recorded · ❌ open (task named) · ⏳ waits o
 - ❌ Method a reader could reproduce; baselines named and justified
 - ⏳ Results: every TBM/draft placeholder replaced by measured numbers
 - ❌ Threats to validity (internal, external, construct, conclusion) and limitations — all four drafted in Discussion 6 Dec 2026 (full version; condensed points to it); needs a reader outside the drafting team
-- ❌ Data and code availability; tagged release, pinned dependencies, one-command reproduction, figure/table → script map, archived DOI checked after download
-- ⏳ Figures ≥300 dpi
+- ❌ Data and code availability. Done 12 Dec 2026: one-command reproduction (`scripts/reproduce.sh`), figure/table → script map (README), pinned Python packages (`scripts/requirements.txt`), table numbers checked against `results/` by `scripts/paper_tables.py` in CI. Still open: tagged release and archived DOI checked after download (needs Keshav's release rights and Zenodo account; task 11); device results not yet measured
+- ✅ Figures ≥300 dpi (12 Dec 2026: `make_figures.py` writes 300 dpi; `paper/fig_ablation.png` is 4050×1230 px at 300 dpi). Device figures, if any, come later
 - ❌ Independent audit report received and its disagreements recorded (Keshav, 4 Dec 2026)

@@ -63,13 +63,38 @@ if the output differs from `results/handoff_sim.csv` by a single byte.
 ## Reproducing the paper's results
 
 The simulation and security results in the paper come from `core/src/test`. They need only a JDK,
-not the Android SDK.
+not the Android SDK. One command rebuilds and checks everything that does not need phones:
+
+```
+scripts/reproduce.sh        # JDK 17+, Python 3, pdflatex, pdfinfo; SKIP_PAPER=1 skips the LaTeX builds
+```
+
+It runs the 20 protocol self-tests, the handoff simulation (5 variants x 24 settings x 50,000 trials,
+about 1 min on 2 cores) and the security tests, compares their output with `results/`, checks every
+number in the paper's simulation and security tables against those files
+(`scripts/paper_tables.py --check`), redraws the figures at 300 dpi and builds the four PDFs.
+Python packages are pinned in `scripts/requirements.txt`. CI runs the same checks on every push.
+
+| In the paper | Made by | From |
+|---|---|---|
+| Fig. `fig:ablation` (ablation, three panels) | `scripts/make_figures.py` | `results/handoff_sim.csv` (partition and skew sweeps) |
+| `results/figures/fig_crash.png` (not in the paper) | `scripts/make_figures.py` | `results/handoff_sim.csv` (crash sweep) |
+| Tables `tab:default`, `tab:pooled`, `tab:crash`, `tab:silence` | `./gradlew :core:experiments`; numbers checked by `scripts/paper_tables.py` | `results/handoff_sim.csv` |
+| Tables `tab:sec`, `tab:desync` | `./gradlew :core:securityExperiments`; numbers checked by `scripts/paper_tables.py` | `results/security.csv` |
+| Cost sentence after `tab:desync` (µs per seal, ms per handshake) | `./gradlew :core:securityExperiments` | `cost` rows of `results/security.csv`; machine-dependent, not checked |
+| Table `tab:runs` (simulation settings) | written by hand | `core/src/test/kotlin/com/segue/sim/Experiments.kt` |
+| Table `tab:hw` (device measurements) | `scripts/analyze_handoffs.py`, `scripts/measure_audio.py` | phone campaign logs; not yet measured (TBM) |
+| Tables `tab:closest`, `tab:survey`, `tab:gaps`, `tab:msgs`, supplement `tab:s1` | written by hand | literature and protocol design; no data |
+
+To run the steps one at a time:
 
 ```
 ./gradlew :core:selfTest                      # 20 protocol checks
-./gradlew :core:experiments                   # 5 variants x 24 settings x 50,000 trials (about 1 min on 2 cores)
+./gradlew :core:experiments                   # writes core/build/results/handoff_sim.csv
 cmp core/build/results/handoff_sim.csv results/handoff_sim.csv   # should be identical (fixed seeds)
-python3 scripts/make_figures.py               # rebuilds results/figures/ from results/handoff_sim.csv (matplotlib)
+./gradlew :core:securityExperiments           # writes core/build/results/security.csv
+python3 scripts/paper_tables.py --check       # every table number against results/
+python3 scripts/make_figures.py               # rebuilds results/figures/ and paper/fig_ablation.png (matplotlib)
 ```
 
 Without Gradle, with `kotlinc` (checked with Kotlin 2.1.21 and OpenJDK 21):
@@ -84,7 +109,7 @@ java -Xmx3g -cp segue-core.jar com.segue.sim.ExperimentsKt 50000 results
 The security run's timing columns (microseconds per seal, milliseconds per handshake) depend on
 the machine. Its counts, and every number in `handoff_sim.csv`, are deterministic.
 
-To rebuild the paper, run `cd paper && latexmk -pdf segue.tex`. If you add citations, run
+To rebuild only the TMC paper, run `cd paper && pdflatex segue_tmc.tex` (twice); the older conference version is `segue.tex`. If you add citations, run
 `python3 sort_refs.py segue.tex` first: it orders references by first citation, as IEEE requires.
 
 ## First run
