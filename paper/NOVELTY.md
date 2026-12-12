@@ -12,9 +12,9 @@ Status: **candidate claim, not a proven novelty.** A search can show that someth
 - **Lease-based exclusive ownership:** Gray & Cheriton 1989. This is the building block, not the contribution.
 
 ## Candidate novelty: at-most-one-player safety without vendor, account or clock agreement
-**Claim.** Segue is the first coordinator that guarantees **at most one phone plays to shared multipoint earbuds** while running as an ordinary app on **unmodified Android, across different Google accounts and vendors**. It controls neither the music app nor the headset, and the guarantee holds under message loss, delay and duplication **without assuming the phones' clocks agree**.
+**Claim.** Segue is a candidate application-level coordinator designed to guarantee **at most one phone plays to shared multipoint earbuds** while running as an ordinary app on **unmodified Android, across different Google accounts and vendors**. It controls neither the music app nor the headset, and the guarantee holds under message loss, delay and duplication **without assuming the phones' clocks agree**.
 
-The contribution is a **stated safety property, a lease protocol adapted to this setting, an argument that it holds, and fault-injection evidence**, plus the app-level fixes to the two base papers' gaps (authenticated enrolment, session binding, rotating identifiers, route evidence instead of signal strength).
+The candidate contribution is a **stated safety property, a lease protocol adapted to this setting, an argument that it holds, and fault-injection evidence**, plus the app-level fixes to the two base papers' gaps (authenticated enrolment, session binding, rotating identifiers, route evidence instead of signal strength).
 
 **Why this is more than integration:** the vendor features don't state or guarantee any safety property under failures, and they require one account and one ecosystem. Segue's property and its failure model are the paper.
 
