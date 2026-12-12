@@ -41,7 +41,7 @@ GitHub Actions paper run [48977734464](https://github.com/Keshav-gehlot/Segue/ac
 | Build | Command | Pages | Use |
 |---|---|---|---|
 | Master (full technical version) | `pdflatex segue_tmc` | 11 | Working master; all content except the theme-by-theme survey moved to Supplementary Table S1 |
-| 11-page submission version | `pdflatex -jobname=segue_tmc-11 "\def\ELEVEN{}\input{segue_tmc}"` | 10 | TMC target; survey table and full search method moved to the supplement, a 6-row closest-work table and a short search-method summary stay in the paper |
+| 11-page submission version | `pdflatex -jobname=segue_tmc-11 "\def\ELEVEN{}\input{segue_tmc}"` | 11 | TMC target; survey table and full search method moved to the supplement, a 7-row closest-work table and a short search-method summary stay in the paper |
 | Condensed | `pdflatex -jobname=segue_tmc-short "\def\SHORT{}\input{segue_tmc}"` | 8 | Separate conference version |
 | Supplement | `pdflatex segue_supplement` | 3 | Table S1 (full comparison) and S2 (search method); reference numbers match the paper (shared `segue_refs.tex`) |
 
