@@ -31,9 +31,10 @@ expected=(
   session_key_secrecy
   accepted_binding_has_matching_responder
   initiator_nonce_uniqueness
+  executable
 )
 for lemma in "${expected[@]}"; do
-  if ! grep -Eq "^$lemma[[:space:]]+\(all-traces\):[[:space:]]+verified" <<<"$output"; then
+  if ! grep -Eq "^$lemma[[:space:]]+(\\(all-traces\\)|\\(exists-trace\\)):[[:space:]]+verified" <<<"$output"; then
     echo "Expected lemma was not reported as verified: $lemma" >&2
     exit 1
   fi
