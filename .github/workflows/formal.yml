@@ -1,0 +1,39 @@
+name: Formal protocol verification
+
+on:
+  push:
+    branches: [main, "work/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tamarin:
+    name: Verify SG2 authenticated handshake
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y maude graphviz
+
+      - name: Install pinned Tamarin Prover 1.12.0
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://github.com/tamarin-prover/tamarin-prover/releases/download/1.12.0/tamarin-prover-1.12.0-linux64-ubuntu.tar.gz \
+            --output /tmp/tamarin.tar.gz
+          mkdir -p /opt/tamarin
+          tar -xzf /tmp/tamarin.tar.gz -C /opt/tamarin
+          binary="$(find /opt/tamarin -type f -name tamarin-prover -perm -u+x | head -n 1)"
+          test -n "$binary"
+          echo "$(dirname "$binary")" >> "$GITHUB_PATH"
+          "$binary" --version
+
+      - name: Prove handshake properties
+        run: scripts/verify_handshake.sh
