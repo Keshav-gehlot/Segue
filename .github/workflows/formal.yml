@@ -30,10 +30,11 @@ jobs:
             --output /tmp/tamarin.tar.gz
           mkdir -p /opt/tamarin
           tar -xzf /tmp/tamarin.tar.gz -C /opt/tamarin
-          binary="$(find /opt/tamarin -type f -name tamarin-prover -perm -u+x | head -n 1)"
+          binary="$(find /opt/tamarin -type f -name tamarin-prover | head -n 1)"
           test -n "$binary"
+          chmod +x "$binary"
           echo "$(dirname "$binary")" >> "$GITHUB_PATH"
           "$binary" --version
 
       - name: Prove handshake properties
-        run: scripts/verify_handshake.sh
+        run: bash scripts/verify_handshake.sh
