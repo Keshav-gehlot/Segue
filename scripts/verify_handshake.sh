@@ -34,7 +34,7 @@ expected=(
   executable
 )
 for lemma in "${expected[@]}"; do
-  if ! grep -Eq "^$lemma[[:space:]]+(\\(all-traces\\)|\\(exists-trace\\)):[[:space:]]+verified" <<<"$output"; then
+  if ! grep -Eq "^[[:space:]]*$lemma[[:space:]]+\\(all-traces|exists-trace\\):[[:space:]]+verified" <<<"$output"; then
     echo "Expected lemma was not reported as verified: $lemma" >&2
     exit 1
   fi
