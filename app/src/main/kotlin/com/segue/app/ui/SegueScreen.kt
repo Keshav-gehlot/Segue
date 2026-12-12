@@ -69,6 +69,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -377,8 +378,29 @@ private fun NowPlaying(s: EngineState, extras: UiExtras, act: UiActions) {
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = cs.onPrimaryContainer.copy(alpha = 0.75f),
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (s.playing || s.iAmOwner) Text(Describe.position(s.positionMs), style = MaterialTheme.typography.labelLarge,
-                        color = cs.onPrimaryContainer.copy(alpha = 0.75f), modifier = Modifier.padding(top = 4.dp))
+                    val localSpotify = sp?.takeIf { s.iAmOwner }
+                    val position = localSpotify?.positionMs ?: s.positionMs
+                    val duration = localSpotify?.durationMs ?: 0L
+                    if (localSpotify != null && duration > 0L) {
+                        LinearProgressIndicator(
+                            progress = { (position.toFloat() / duration.toFloat()).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp).height(4.dp).clip(RoundedCornerShape(2.dp)),
+                            color = cs.primary,
+                            trackColor = cs.onPrimaryContainer.copy(alpha = 0.16f)
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(Describe.position(position), style = MaterialTheme.typography.labelSmall,
+                                color = cs.onPrimaryContainer.copy(alpha = 0.75f))
+                            Text(Describe.position(duration), style = MaterialTheme.typography.labelSmall,
+                                color = cs.onPrimaryContainer.copy(alpha = 0.75f))
+                        }
+                    } else if (s.playing || s.iAmOwner) {
+                        Text(Describe.position(position), style = MaterialTheme.typography.labelLarge,
+                            color = cs.onPrimaryContainer.copy(alpha = 0.75f), modifier = Modifier.padding(top = 4.dp))
+                    }
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -390,6 +412,7 @@ private fun NowPlaying(s: EngineState, extras: UiExtras, act: UiActions) {
                 )
             }
             MainControls(s, extras, act)
+            TrackSkipControls(s, extras, act)
         }
     }
 }
@@ -445,6 +468,25 @@ private fun MainControls(s: EngineState, extras: UiExtras, act: UiActions) {
                 else -> Text("Tap ▶ to play the test track here.", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer)
             }
+        }
+    }
+}
+
+@Composable
+private fun TrackSkipControls(s: EngineState, extras: UiExtras, act: UiActions) {
+    val spotify = extras.spotify ?: return
+    // Skip commands must go through the Spotify account that currently owns the session.
+    if (!spotify.connected || !s.iAmOwner || s.phase != "IDLE") return
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconButton(onClick = act::skipPrevious) {
+            Icon(SegueIcons.SkipPrevious, contentDescription = "Previous track or restart current track")
+        }
+        IconButton(onClick = act::skipNext) {
+            Icon(SegueIcons.SkipNext, contentDescription = "Next track")
         }
     }
 }
