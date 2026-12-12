@@ -611,7 +611,7 @@ private fun PairedDevice(p: PeerView, act: UiActions) {
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },
         title = { Text("Remove ${p.label}?") },
-        text = { Text("Segue will stop moving music to and from it. You can pair it again later.") },
+        text = { Text("This removes the device from this phone only. Other enrolled phones continue to trust it until you remove it from their rosters too. An offline phone's trust state is unchanged.") },
         confirmButton = { TextButton(onClick = { confirm = false; act.unpair(p.id) }) { Text("Remove") } },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } }
     )
