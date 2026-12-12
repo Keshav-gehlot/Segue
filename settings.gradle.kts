@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Segue"
-include(":core", ":engine", ":app")
+include(":core", ":engine", ":buds", ":app")

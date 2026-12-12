@@ -136,6 +136,7 @@ private val CookieShape = GenericShape { size, _ ->
 private enum class Tab(val label: String, val icon: ImageVector) {
     LISTEN("Listen", SegueIcons.Headphones),
     DEVICES("Devices", SegueIcons.Devices),
+    EARBUDS("Earbuds", SegueIcons.Earbuds),
     LAB("Lab", SegueIcons.Lab)
 }
 
@@ -171,6 +172,7 @@ fun SegueScreen(ui: UiModel, act: UiActions) {
                     when (tab) {
                         Tab.LISTEN -> ListenTab(s, ui.extras, act)
                         Tab.DEVICES -> DevicesTab(s, ui, act)
+                        Tab.EARBUDS -> EarbudsTab()
                         Tab.LAB -> LabTab(s, ui, act)
                     }
                     PairingDialog(s.pairing, act)
@@ -258,14 +260,14 @@ private fun Welcome(title: String, body: String, button: String, onClick: () -> 
 
 /** An icon in a filled circle. */
 @Composable
-private fun Glyph(icon: ImageVector, size: androidx.compose.ui.unit.Dp, bg: Color, fg: Color) {
+internal fun Glyph(icon: ImageVector, size: androidx.compose.ui.unit.Dp, bg: Color, fg: Color) {
     Box(Modifier.size(size).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
         Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(size * 0.5f))
     }
 }
 
 @Composable
-private fun SectionTitle(text: String, trailing: (@Composable () -> Unit)? = null) {
+internal fun SectionTitle(text: String, trailing: (@Composable () -> Unit)? = null) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
         Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
         trailing?.invoke()
@@ -274,7 +276,7 @@ private fun SectionTitle(text: String, trailing: (@Composable () -> Unit)? = nul
 
 /** A setup problem that stops Segue from working, with the fix. */
 @Composable
-private fun Banner(title: String, body: String, action: String? = null, onClick: () -> Unit = {}) {
+internal fun Banner(title: String, body: String, action: String? = null, onClick: () -> Unit = {}) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer,
         contentColor = MaterialTheme.colorScheme.onErrorContainer), shape = RoundedCornerShape(20.dp)) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -304,7 +306,7 @@ private fun Alerts(ui: UiModel, act: UiActions) {
 
 /** Small rounded label. */
 @Composable
-private fun Pill(text: String, bg: Color, fg: Color) {
+internal fun Pill(text: String, bg: Color, fg: Color) {
     Surface(shape = RoundedCornerShape(50), color = bg, contentColor = fg) {
         Text(text, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
     }

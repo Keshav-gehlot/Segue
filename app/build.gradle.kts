@@ -14,8 +14,8 @@ android {
         applicationId = "com.segue.app"
         minSdk = 31
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.5.0"
+        versionCode = 9
+        versionName = "0.6.0"
         // Redirect URI of the Spotify developer app, segue://callback: the Spotify Auth library's
         // LoginActivity receives it.
         manifestPlaceholders["redirectSchemeName"] = "segue"
@@ -50,6 +50,8 @@ android {
 
 dependencies {
     implementation(project(":engine"))
+    // realme earbud control (RealBuds, GPL-3.0): makes this app module GPL-3.0 too, see app/LICENSE.
+    implementation(project(":buds"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)

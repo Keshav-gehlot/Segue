@@ -18,6 +18,7 @@ device measurements; [`TESTING.md`](TESTING.md) is the plan for collecting them.
 core/     protocol: HandoffCoordinator, handshake, SecureChannel, codecs (pure Kotlin)
           core/src/test: fault-injection simulator, security experiments, self-tests
 engine/   links, SAS pairing, write-ahead persistence, ownership sync, test campaign, log export (pure Kotlin)
+buds/     realme Buds control protocol from RealBuds (GPL-3.0; see buds/README.md)
 app/      Android: foreground service, Nearby Connections, audio-route check, Spotify binding,
           AudioTrack reference player, Keystore identity, Compose UI, fault injection
 results/  outputs of the simulation and security runs reported in the paper, and figures
@@ -178,4 +179,8 @@ These are implementation choices the paper's implementation section should menti
 
 ## License
 
-MIT. See [`LICENSE`](LICENSE).
+- `core/`, `engine/`, `scripts/`, `results/`, `paper/` and the rest of the repository: MIT. See [`LICENSE`](LICENSE).
+- `buds/`: the earbud control protocol of [RealBuds](https://github.com/rafsanbasunia/realbuds-oss) by its author,
+  GPL-3.0. See [`buds/README.md`](buds/README.md) for what was copied and changed.
+- `app/` (the Android app): GPL-3.0, see [`app/LICENSE`](app/LICENSE), because it includes `buds/`.
+  The APKs built from this repository are therefore GPL-3.0.

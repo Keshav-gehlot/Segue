@@ -19,6 +19,7 @@ The buds support three devices at once, so keep all three connected throughout.
 - **Connect all three devices.** Connect the buds to all three devices. In each device's Bluetooth settings the buds must show as *connected* at the same time.
 - **Wear detection.** If realme Link offers wear detection, turn it off. Taking an earbud out sends a pause, which would break the microphone runs.
 - **Low-latency (game) mode.** Keep it off for all runs, or on for all runs, and write down which.
+- **Check both in Segue.** On one device only, open Segue's **Earbuds** tab and connect (close realme Link first: the earbuds take one control connection at a time). *Before a test run* should show **Ready** for Auto play/pause (off) and Multi-device (on). Write down the Game mode setting. Disconnect afterwards so realme Link keeps working. The tab also shows each bud's wear state (in ear / out / in case), which helps explain an unexpected pause.
 - **Google audio switching.** Devices on one Google account share Fast Pair headsets. Open the buds' entry in Bluetooth settings on each device. If there is an *Audio switching* option, turn it off for Segue runs, because it moves the earbuds between devices by itself. If it exists, keep a note: it gives a vendor comparison condition later.
 - **Codec.** Developer options › *Bluetooth audio codec* shows the codec in use (the buds support SBC, AAC and LHDC). Write down what each device uses. If they differ, set both to AAC for the measured runs.
 - **USB debugging.** Turn on Developer options and USB debugging on all three devices.
