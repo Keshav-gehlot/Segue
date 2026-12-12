@@ -63,7 +63,11 @@ class SegueEngine(
     private val links = HashMap<String, PeerLink>()          // by endpoint id
     private val peerLinks = HashMap<Int, PeerLink>()         // established links, by peer device id
     private val peerStatus = HashMap<Int, PeerStatus>()
+    /** Local monotonic receive time for each peer's last authenticated status report. */
+    private val peerStatusAt = HashMap<Int, Long>()
     private val clocks = HashMap<Int, ClockSample>()
+    private var lastRouteReady: Boolean? = null
+    private var routeLossTask: Cancellable? = null
     private var pairing: PairingSession? = null
     private var pairingView: PairingView = PairingView.Idle
     private var lastResult: String? = null
@@ -125,6 +129,7 @@ class SegueEngine(
         started = true
         members = store.loadMembers()
         groupKey = store.loadGroupKey()
+        lastRouteReady = routeReady()
         val c = HandoffCoordinator(env, cfg.coordinator, NO_OWNER)
         var restored = false
         store.loadCoordinator()?.let { Codec.decodeStored(it) }?.let { (boot, st) ->
@@ -276,7 +281,7 @@ class SegueEngine(
         members = members.filter { it.id != peerId }
         store.saveMembers(members)
         if (members.none { it.id != selfId }) { groupKey = null; store.saveGroupKey(null) }
-        peerStatus.remove(peerId); clocks.remove(peerId)
+        peerStatus.remove(peerId); peerStatusAt.remove(peerId); clocks.remove(peerId)
         log("unpair", "peer=$peerId")
         refreshShared(); restartNormal(); publish()
     }
@@ -295,7 +300,65 @@ class SegueEngine(
     }
     /** The player's state changed outside a command (track change, playback left this phone). */
     fun onPlayerChanged() = onLoop { log("player_cb", "changed playing=${platformPlayer.isPlaying()}"); broadcastStatus(); publish() }
-    fun onRouteChanged() = onLoop { log("route", "ready=${routeReady()}"); broadcastStatus(); publish() }
+
+    /**
+     * When the phone currently playing loses its Bluetooth media route, proactively start the
+     * normal break-before-make transaction to a peer whose last authenticated status said its
+     * headset route was ready. The target re-checks its live route in PREPARE; stale status can
+     * only cause a rejected request, never a unilateral takeover.
+     *
+     * A lost phone-to-phone link alone is not enough to trigger a takeover: without an authenticated
+     * two-party transaction there is no safe way to distinguish a departed source from a partition.
+     */
+    fun onRouteChanged() = onLoop {
+        val nowReady = routeReady()
+        val wasReady = lastRouteReady
+        lastRouteReady = nowReady
+        log("route", "ready=$nowReady")
+        if (nowReady) {
+            routeLossTask?.cancel()
+            routeLossTask = null
+        } else if (wasReady == true && cfg.autoHandoffOnRouteLoss) {
+            routeLossTask?.cancel()
+            routeLossTask = sched.schedule(cfg.routeLossDebounceMs) {
+                onLoop {
+                    routeLossTask = null
+                    if (!routeReady()) maybeAutoHandoffAfterRouteLoss()
+                }
+            }
+        }
+        broadcastStatus()
+        publish()
+    }
+
+    private fun maybeAutoHandoffAfterRouteLoss() {
+        val c = coordinator ?: return
+        if (!c.believesOwner || c.phase != Phase.IDLE || !platformPlayer.isPlaying()) {
+            log("auto_handoff", "route lost; skipped (not playing owner or coordinator busy)")
+            return
+        }
+        val freshnessMs = cfg.pingIntervalMs * 2 + 1_000
+        val target = peerStatus.entries
+            .asSequence()
+            .filter { (id, st) ->
+                id in peerLinks &&
+                    st.routeReady &&
+                    !st.playing &&
+                    (sched.nowMs() - (peerStatusAt[id] ?: Long.MIN_VALUE)) <= freshnessMs
+            }
+            .map { it.key }
+            .sorted()
+            .firstOrNull()
+        if (target == null) {
+            log("auto_handoff", "route lost; no connected peer with a fresh ready route")
+            return
+        }
+        var accepted = false
+        coord("automatic route-loss handoff") { accepted = it.requestHandoff(target) }
+        log("auto_handoff", "route lost target=$target accepted=$accepted")
+        if (accepted) lastResult = "Earbuds disconnected here; moving playback to ${labelOf(target)}…"
+        publish()
+    }
     /** Free-form line in the event log (device build, test notes). */
     fun note(kind: String, detail: String) = onLoop { log(kind, detail) }
     fun refresh() = onLoop { publish() }
@@ -366,7 +429,7 @@ class SegueEngine(
         val link = links.remove(endpointId) ?: return@onLoop
         link.state = LinkState.CLOSED
         link.timeout?.cancel()
-        if (peerLinks[link.peerId] === link) { peerLinks.remove(link.peerId); peerStatus.remove(link.peerId) }
+        if (peerLinks[link.peerId] === link) { peerLinks.remove(link.peerId); peerStatus.remove(link.peerId); peerStatusAt.remove(link.peerId) }
         if (pairing?.endpointId == endpointId && !link.finalized) endPairing(PairingView.Failed("Connection lost during pairing"))
         log("link_down", "ep=$endpointId peer=${link.peerId}")
         refreshShared(); publish()
@@ -533,6 +596,7 @@ class SegueEngine(
     private fun onStatus(peerId: Int, body: ByteArray) {
         val st = Codec.decodeStatus(body) ?: return
         peerStatus[peerId] = st
+        peerStatusAt[peerId] = sched.nowMs()
         val c = coordinator ?: return
         if (st.ownerId == peerId) {
             if (st.ownerEpoch > c.ownerEpoch) {
