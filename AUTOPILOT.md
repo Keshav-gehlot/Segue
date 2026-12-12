@@ -15,7 +15,7 @@
 - [ ] 11. BLOCKED: needs Keshav – author list, legal confirmation and supervisor reply — submission checklist.
 - [x] 12. App: browser-based Spotify auth fallback — no code needed. The bundled Spotify Auth 2.1.0 `LoginActivity` (opened by `MainActivity.openSpotifyApproval`) tries the Spotify app, then falls back to its own `BrowserAuthHandler` (Custom Tabs). Checked in the AAR bytecode on 10 Dec 2026; device check added to TESTING.md §4b.
 - [ ] 18. NOVELTY.md states the claim as "Segue is the first coordinator …". Reword it as a candidate claim within the searches' reach (no "first"), and skim the 2025 Bluetooth aggregation paper listed under the 12 Dec searches.
-- [ ] 13. App: user-set device name — `Background.kt` already reads `Settings.Global.DEVICE_NAME` (falls back to manufacturer + model). Check that the pairing screen and peer list show it, and add an engine test that the name is carried through enrolment.
+- [x] 13. App: `Background.kt` already reads `Settings.Global.DEVICE_NAME` (fallback manufacturer + model); pairing and peer list use the enrolled label. Added an engine regression assertion that both peers receive the other's device label.
 - [ ] 14. App: QR pairing as an alternative to reading the SAS code. Design it so the QR carries only what the SAS step already authenticates (the commitment/identity binding stays as in the paper), then implement it with engine tests.
 - [ ] 15. App: campaign logging and export reliability — tests that an interrupted export leaves no partial ZIP and that the ZIP lists every log file (LogExport.kt).
 - [ ] 16. BLOCKED: needs Keshav – an https redirect needs a domain he controls (assetlinks.json for Android App Links) and the same URI added in the Spotify developer dashboard — https redirect option.
