@@ -1,6 +1,7 @@
 # Segue
 
 [![Build](https://github.com/Keshav-gehlot/Segue/actions/workflows/build.yml/badge.svg)](https://github.com/Keshav-gehlot/Segue/actions/workflows/build.yml)
+[![Formal protocol verification](https://github.com/Keshav-gehlot/Segue/actions/workflows/formal.yml/badge.svg)](https://github.com/Keshav-gehlot/Segue/actions/workflows/formal.yml)
 
 Segue moves music playback between Android devices that share multipoint Bluetooth earbuds.
 It uses break-before-make: the source pauses before the target starts, and the target resumes
@@ -27,6 +28,7 @@ results/  outputs of the simulation and security runs reported in the paper, and
 scripts/  analyze_handoffs.py (device logs), measure_audio.py (microphone recordings),
           make_figures.py (paper figures from results/)
 paper/    LaTeX source (IEEEtran), PDF, revision notes; history/ has the pre-review version
+formal/   Tamarin symbolic model of the SG2 handshake and its proof assumptions
 tools/compile-check/  offline type-check of the app code (used before CI existed); tools/ci/ helps CI report errors
 TESTING.md  device test plan (vivo X80, iQOO 7, OnePlus Pad 3, realme Buds Air 8)
 docs/IMPLEMENTATION_LOG.md  dated implementation record, checks and remaining blockers
@@ -62,9 +64,11 @@ adb -s <phoneB> install app/build/outputs/apk/debug/app-debug.apk
 `segue-debug-apk` artifact (you must be signed in to GitHub), unzip it and install `app-debug.apk`.
 It is a debug build signed with a throwaway key, so install the same file on every device.
 
-The same workflow runs the protocol and engine tests and re-runs the paper's simulation, failing
-if the output differs from `results/handoff_sim.csv` by a single byte. The production engine configuration
-now defaults to `SAFE_PAUSE`; research variants remain explicitly configured.
+The Build workflow runs protocol and engine tests, the explicit-state SAFE_PAUSE exploration,
+the automatic route-loss and Spotify continuity model tests, simulation reproduction, security/table
+checks and the Android APK build. The separate Formal workflow installs pinned Tamarin Prover 1.12.0
+and verifies the symbolic SG2 handshake model; see `formal/README.md`. The production engine
+configuration defaults to `SAFE_PAUSE`; research variants remain explicitly configured.
 
 ## Reproducing the paper's results
 
