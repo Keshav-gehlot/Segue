@@ -12,6 +12,7 @@ class SpotifyAccount(val sched: VirtualScheduler) {
     var active: FakeSpotify? = null
     var uri: String? = null
     var paused = true
+    var durationMs = 210_000L
     private var posBase = 0L
     private var posAt = 0L
     private var playingOn: FakeSpotify? = null
@@ -20,7 +21,7 @@ class SpotifyAccount(val sched: VirtualScheduler) {
 
     fun position(): Long = if (paused) posBase else posBase + (sched.now - posAt)
     fun setPosition(ms: Long) { posBase = ms; posAt = sched.now }
-    fun state() = SpotifyState(uri, uri?.let { "Title of $it" }, "Artist", paused, position(), 1f)
+    fun state() = SpotifyState(uri, uri?.let { "Title of $it" }, "Artist", paused, position(), 1f, durationMs)
 
     fun mutate(block: SpotifyAccount.() -> Unit) {
         posBase = position(); posAt = sched.now
@@ -82,6 +83,10 @@ class FakeSpotify(val account: SpotifyAccount, private val sched: VirtualSchedul
     override fun play(uri: String, done: () -> Unit) =
         cmd("play", cmdLatMs, { if (active == null) active = this@FakeSpotify; this.uri = uri; setPosition(0); paused = false }, done)
     override fun seekTo(positionMs: Long) = cmd("seek", cmdLatMs, { setPosition(positionMs) })
+    override fun skipNext() = cmd("skip-next", cmdLatMs, {
+        if (uri != null) { uri = "$uri:next"; setPosition(0) }
+    })
+    override fun skipPrevious() = cmd("skip-previous", cmdLatMs, { setPosition(0) })
     override fun switchToLocalDevice(done: () -> Unit) {
         commands.add(sched.now to "switch")
         sched.schedule(cmdLatMs) { if (!dead) account.mutate { active = this@FakeSpotify }; done() }

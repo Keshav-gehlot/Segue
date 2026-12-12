@@ -48,6 +48,8 @@ Continuity protocols & Stute et al.~\cite{stute2021} & Tracking, DoS and MitM at
 \midrule
 Vendor audio switching & Apple~\cite{applesw}, Samsung~\cite{samsungsw}, Google~\cite{googlesw,fastpair} & Supported headsets follow the device on which the user starts audio or takes a call; Google's switching uses context (a call switches, a notification does not) & One vendor account and supported headsets; the user starts playback on the second device; behaviour under faults not documented \\
 \midrule
+Bluetooth audio aggregation & Khotunov et al.~\cite{bluetoothaggregation2025} & ESP32 scatternet buffers, aligns and mixes concurrent source streams & Audio aggregation through an intermediary, not exclusive handoff between independent Android phones \\
+\midrule
 Local transport & Antonioli et al.~\cite{antonioli2019} & Security analysis of Nearby Connections (Play Services 12.8.74); connection-manipulation and range-extension attacks & Proposes no countermeasures \\
  & Yair and Cohen~\cite{quickshell2024} & Ten vulnerabilities in Google's Quick Share, including a forced Wi-Fi connection & Not peer reviewed; file-transfer app \\
 \midrule

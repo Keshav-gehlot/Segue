@@ -112,6 +112,43 @@ Things to know:
   once on a device where Spotify is uninstalled or disabled: tap the Spotify approval button. A browser login should open,
   and after signing in you should come back to Segue with approval granted. Note in the logs whether it worked.
 
+### Automatic route-loss handoff, Spotify controls and song time
+
+This is a physical-device check, not a simulation. Use the same Spotify account on both phones for
+the same-Connect-session case. Connect the Buds Air 8 to both phones with multipoint enabled, and
+keep the phones close enough to retain their authenticated Nearby connection while testing earbud
+range loss.
+
+1. On both phones, use the same **Music source = Spotify** and connect Spotify. Play a track on
+   Phone A and verify Segue shows its title, elapsed time, total duration and progress bar.
+2. With Phone A as the current owner, verify **Previous** and **Next** are visible. Tap Next and
+   confirm Spotify changes tracks and the time/progress resets for the new track. Tap Previous;
+   Spotify may restart the current track or go to the previous track according to Spotify's own
+   player semantics.
+3. Start a known track/playlist on Phone A using the shared Spotify account. Note the track name,
+   queue position and approximate playback position. Do not use different accounts for this same
+   session-continuity test.
+4. Keep the A–B Nearby link up. Move Phone A out of the Buds Air 8's Bluetooth media range while
+   Phone B remains in range and reports its route ready. The test succeeds only if Android on A
+   reports its media route lost, Segue logs `route ready=false`, and a normal authenticated
+   break-before-make handoff is completed: A pauses, B becomes owner and the same Spotify Connect
+   session is now active on B.
+5. Confirm that the same track and queue context continue on B, the position advances continuously
+   apart from the expected audio gap, and A is no longer audible. Export both devices' logs.
+6. Repeat in the opposite direction. Repeat on the X80–Pad 3 pair separately if desired.
+7. Negative control: cause the A–B Nearby link to disappear while A is still playing. B must **not**
+   start playback automatically from stale STATUS. When the link returns, verify authenticated
+   reconnection and ownership convergence separately.
+8. Repeat with different Spotify accounts only as a separate fallback test. In that case Segue can
+   restore the current track URI and position, but cannot move A's private queue or exact Spotify
+   session into B's account; do not score this as same-instance continuity.
+
+Expected log evidence on the source includes `route ready=false` and `auto_handoff`; the normal
+transaction should then contain the relevant PREPARE / READY / STATE_TRANSFER / target-play /
+owner-commit sequence. If the route callback does not occur, record it as a missed Android/firmware
+trigger. If the peer link is gone or the peer route status is stale, no automatic target start is the
+safe expected behaviour. See `docs/AUTOMATIC_HANDOFF.md`.
+
 ## 5. Automated test runs
 
 The app runs the test cases itself. One device, the **conductor**, drives the run; the other is the

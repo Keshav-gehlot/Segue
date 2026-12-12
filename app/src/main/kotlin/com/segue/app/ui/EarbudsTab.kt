@@ -54,6 +54,8 @@ import kotlinx.coroutines.launch
  * it is here so a phone can check and set the earbud features that change handoff measurements.
  */
 
+private enum class SoundQuality { STANDARD, LHDC, SPATIAL }
+
 /** Earbud features that change what a handoff measurement sees, with the setting a test run wants. */
 private val TEST_FEATURES = listOf(
     Triple(Feature.AUTO_PLAY_PAUSE, false, "Pauses playback when an earbud comes out, which looks like a failed handoff. Keep it off during test runs."),
@@ -88,6 +90,58 @@ internal fun EarbudsTab() {
             delay(400)
             client.featureList(Feature.ids)
         }
+    }
+
+    if (Feature.HD_AUDIO.id in buds.supportedFeatures &&
+        Feature.SPATIAL_AUDIO.id in buds.supportedFeatures
+    ) {
+        SectionTitle("Sound quality")
+        val lhdcOn = buds.features[Feature.HD_AUDIO.id] == true
+        val spatialOn = buds.features[Feature.SPATIAL_AUDIO.id] == true
+        val selected = when {
+            lhdcOn -> SoundQuality.LHDC
+            spatialOn -> SoundQuality.SPATIAL
+            else -> SoundQuality.STANDARD
+        }
+        var soundMessage by remember { mutableStateOf<String?>(null) }
+        Choices(
+            listOf(
+                SoundQuality.STANDARD to "Standard",
+                SoundQuality.LHDC to "LHDC",
+                SoundQuality.SPATIAL to "Spatial audio",
+            ),
+            selected
+        ) { mode ->
+            scope.launch {
+                val applied = when (mode) {
+                    SoundQuality.STANDARD -> {
+                        val hdOff = client.setFeature(Feature.HD_AUDIO, false)
+                        val spatialOff = client.setFeature(Feature.SPATIAL_AUDIO, false)
+                        hdOff && spatialOff
+                    }
+                    SoundQuality.LHDC -> {
+                        val spatialOff = client.setFeature(Feature.SPATIAL_AUDIO, false)
+                        if (spatialOff) client.setFeature(Feature.HD_AUDIO, true) else false
+                    }
+                    SoundQuality.SPATIAL -> {
+                        val hdOff = client.setFeature(Feature.HD_AUDIO, false)
+                        if (hdOff) client.setFeature(Feature.SPATIAL_AUDIO, true) else false
+                    }
+                }
+                delay(400)
+                client.featureList(Feature.ids)
+                soundMessage = if (applied) {
+                    "Setting sent. The selection below follows the earbuds' reported state."
+                } else {
+                    "The earbuds did not confirm that change. Their reported feature state is unchanged."
+                }
+            }
+        }
+        Text(
+            soundMessage ?: "Choose one mode. Buds Air 8 cannot keep LHDC and Spatial audio enabled together; keep the same setting for every measurement.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 
     SectionTitle("Noise control")

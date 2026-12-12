@@ -64,6 +64,19 @@ fun main() {
     val msg = "hello".toByteArray()
     check("channel delivers both directions", cb.open(ca.seal(msg))!!.contentEquals(msg) && ca.open(cb.seal(msg))!!.contentEquals(msg))
 
+    check("SAS QR payload round-trips and rejects malformed input",
+        Enrolment.parseSasQrPayload(Enrolment.sasQrPayload("042815")) == "042815" &&
+            Enrolment.parseSasQrPayload("not-a-segue-code") == null &&
+            Enrolment.parseSasQrPayload("segue-sas-v1:12x456") == null)
+
+    val safePauseModel = SafePauseModelCheck.explore()
+    check("SAFE_PAUSE explicit-state model: no dual playback in ${safePauseModel.exploredStates} reachable states",
+        safePauseModel.noDualPlayback)
+    check("SAFE_PAUSE model covers orphaned target, acknowledged abort and late commit recovery",
+        safePauseModel.sawOrphanedTargetWhileSourcePaused &&
+            safePauseModel.sawSafeAbortCompletion &&
+            safePauseModel.sawLateCommitAfterTargetStop)
+
     // rotating ids
     val gk = ByteArray(32).also { rnd.nextBytes(it) }
     val names = (0L until 1000L).map { RotatingId.endpointName(gk, it) }

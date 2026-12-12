@@ -38,6 +38,11 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import com.segue.core.Enrolment
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -64,6 +69,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -340,6 +346,7 @@ private fun ListenTab(s: EngineState, extras: UiExtras, act: UiActions) {
 @Composable
 private fun NowPlaying(s: EngineState, extras: UiExtras, act: UiActions) {
     val where = Describe.where(s)
+    val sp = extras.spotify
     val cs = MaterialTheme.colorScheme
     val accent by animateColorAsState(
         when (where) {
@@ -372,8 +379,29 @@ private fun NowPlaying(s: EngineState, extras: UiExtras, act: UiActions) {
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = cs.onPrimaryContainer.copy(alpha = 0.75f),
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (s.playing || s.iAmOwner) Text(Describe.position(s.positionMs), style = MaterialTheme.typography.labelLarge,
-                        color = cs.onPrimaryContainer.copy(alpha = 0.75f), modifier = Modifier.padding(top = 4.dp))
+                    val localSpotify = sp?.takeIf { s.iAmOwner }
+                    val position = localSpotify?.positionMs ?: s.positionMs
+                    val duration = localSpotify?.durationMs ?: 0L
+                    if (localSpotify != null && duration > 0L) {
+                        LinearProgressIndicator(
+                            progress = { (position.toFloat() / duration.toFloat()).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp).height(4.dp).clip(RoundedCornerShape(2.dp)),
+                            color = cs.primary,
+                            trackColor = cs.onPrimaryContainer.copy(alpha = 0.16f)
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(Describe.position(position), style = MaterialTheme.typography.labelSmall,
+                                color = cs.onPrimaryContainer.copy(alpha = 0.75f))
+                            Text(Describe.position(duration), style = MaterialTheme.typography.labelSmall,
+                                color = cs.onPrimaryContainer.copy(alpha = 0.75f))
+                        }
+                    } else if (s.playing || s.iAmOwner) {
+                        Text(Describe.position(position), style = MaterialTheme.typography.labelLarge,
+                            color = cs.onPrimaryContainer.copy(alpha = 0.75f), modifier = Modifier.padding(top = 4.dp))
+                    }
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -385,6 +413,7 @@ private fun NowPlaying(s: EngineState, extras: UiExtras, act: UiActions) {
                 )
             }
             MainControls(s, extras, act)
+            TrackSkipControls(s, extras, act)
         }
     }
 }
@@ -440,6 +469,25 @@ private fun MainControls(s: EngineState, extras: UiExtras, act: UiActions) {
                 else -> Text("Tap ▶ to play the test track here.", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer)
             }
+        }
+    }
+}
+
+@Composable
+private fun TrackSkipControls(s: EngineState, extras: UiExtras, act: UiActions) {
+    val spotify = extras.spotify ?: return
+    // Skip commands must go through the Spotify account that currently owns the session.
+    if (!spotify.connected || !s.iAmOwner || s.phase != "IDLE") return
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconButton(onClick = act::skipPrevious) {
+            Icon(SegueIcons.SkipPrevious, contentDescription = "Previous track or restart current track")
+        }
+        IconButton(onClick = act::skipNext) {
+            Icon(SegueIcons.SkipNext, contentDescription = "Next track")
         }
     }
 }
@@ -606,7 +654,7 @@ private fun PairedDevice(p: PeerView, act: UiActions) {
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },
         title = { Text("Remove ${p.label}?") },
-        text = { Text("Segue will stop moving music to and from it. You can pair it again later.") },
+        text = { Text("This removes the device from this phone only. Other enrolled phones continue to trust it until you remove it from their rosters too. An offline phone's trust state is unchanged.") },
         confirmButton = { TextButton(onClick = { confirm = false; act.unpair(p.id) }) { Text("Remove") } },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } }
     )
@@ -798,8 +846,10 @@ private fun PairingDialog(view: PairingView, act: UiActions) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     CodeBoxes(view.sas)
-                    Text("Check that the other device shows exactly this code. It keeps a nearby stranger from pairing instead.",
+                    SasQrCode(view.sas)
+                    Text("Compare the digits, or scan the other device's Segue QR. The QR contains only this same code.",
                         style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                    OutlinedButton(onClick = act::scanPairingCode) { Text("Scan other device's QR") }
                 }
             },
             confirmButton = { Button(onClick = { act.confirmPairing(true) }) { Text("They match") } },
@@ -812,7 +862,8 @@ private fun PairingDialog(view: PairingView, act: UiActions) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     CodeBoxes(view.sas)
-                    Text("Tap They match on the other device too.", textAlign = TextAlign.Center)
+                    SasQrCode(view.sas)
+                    Text("The other device can scan this QR or compare the digits manually.", textAlign = TextAlign.Center)
                 }
             },
             confirmButton = { TextButton(onClick = act::cancelPairing) { Text("Cancel") } }
@@ -831,6 +882,25 @@ private fun PairingDialog(view: PairingView, act: UiActions) {
             text = { Text(view.reason) },
             confirmButton = { Button(onClick = act::dismissPairing) { Text("OK") } }
         )
+    }
+}
+
+@Composable
+private fun SasQrCode(sas: String) {
+    val image = remember(sas) {
+        runCatching {
+            val size = 240
+            val matrix = QRCodeWriter().encode(Enrolment.sasQrPayload(sas), BarcodeFormat.QR_CODE, size, size)
+            val pixels = IntArray(size * size) { index ->
+                if (matrix[index % size, index / size]) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+            }
+            android.graphics.Bitmap.createBitmap(
+                pixels, size, size, android.graphics.Bitmap.Config.ARGB_8888
+            ).asImageBitmap()
+        }.getOrNull()
+    }
+    image?.let {
+        Image(bitmap = it, contentDescription = "Segue pairing code QR", modifier = Modifier.size(168.dp))
     }
 }
 

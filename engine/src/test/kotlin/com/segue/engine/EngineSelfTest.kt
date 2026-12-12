@@ -241,10 +241,17 @@ class Phone(val air: Air, val sched: VirtualScheduler, val name: String, var clo
 }
 
 /** A phone whose player is the Spotify controller, wired as in the app's service. */
-private fun spotifyPhone(air: Air, sched: VirtualScheduler, name: String, offset: Long, account: SpotifyAccount): Pair<Phone, FakeSpotify> {
+private fun spotifyPhone(
+    air: Air,
+    sched: VirtualScheduler,
+    name: String,
+    offset: Long,
+    account: SpotifyAccount,
+    rollback: Rollback = Rollback.RESUME_AFTER_LEASE
+): Pair<Phone, FakeSpotify> {
     val p = Phone(air, sched, name, offset)
     val app = FakeSpotify(account, sched, name)
-    val cfg = SpotifyController.coordinatorConfig(com.segue.core.Rollback.RESUME_AFTER_LEASE)
+    val cfg = SpotifyController.coordinatorConfig(rollback)
     val ctl = SpotifyController(app, OffsetScheduler(sched, offset), SpotifyController.listenerFor { p.engine },
         cfg.startBudgetMs - 100, cfg.pauseBudgetMs - 200) { p.sink.event(0, 0, 0, "spotify", it) }
     app.controller = ctl
@@ -293,6 +300,7 @@ private fun overlapMs(x: FakePlayer, y: FakePlayer, end: Long): Long {
 
 fun main(args: Array<String>) {
     val outDir = File(args.getOrElse(0) { "build/engine-test" }).apply { mkdirs() }
+    expect("production EngineConfig defaults to SAFE_PAUSE", EngineConfig().coordinator.rollback == Rollback.SAFE_PAUSE)
 
     // ---------------------------------------------------------------- 1. pairing + handoff + pull + claim
     run {
@@ -319,6 +327,8 @@ fun main(args: Array<String>) {
             A.engine.debugMembers().singleOrNull()?.publicKey?.contentEquals(B.identity.publicBytes) == true &&
                 B.engine.debugMembers().singleOrNull()?.publicKey?.contentEquals(A.identity.publicBytes) == true)
         expect("pairing: both hold the same group key", A.engine.debugGroupKey()?.contentEquals(B.engine.debugGroupKey()) == true)
+        expect("pairing: device labels are carried through enrolment",
+            A.last?.peers?.singleOrNull()?.label == "Phone B" && B.last?.peers?.singleOrNull()?.label == "Phone A")
         expect("pairing: the pairing link becomes the authenticated peer link",
             A.engine.debugConnected() == setOf(B.id) && B.engine.debugConnected() == setOf(A.id))
         expect("advertising: rotating names differ per phone and carry no stable id",
@@ -664,6 +674,12 @@ fun main(args: Array<String>) {
         }
         expect("log export: ZIP holds device info and every log file intact",
             n == 2 && names == listOf("device.txt", "logs/segue-1.csv", "logs/segue-2.csv") && body.contains("3,start"))
+        val collision = File(dir, "collision.csv").apply { writeText("csv") }
+        val failedArchive = java.io.ByteArrayOutputStream()
+        val failed = runCatching {
+            LogExport.zip(failedArchive, listOf(collision), mapOf("logs/collision.csv" to "duplicate"))
+        }.isFailure
+        expect("log export: failed archive construction writes no partial ZIP", failed && failedArchive.size() == 0)
     }
 
     // ---------------------------------------------------------------- 6b. reconnection with Nearby-like discovery
@@ -794,6 +810,72 @@ fun main(args: Array<String>) {
         expect("spotify (two accounts): 'play here' on A pauses B's Spotify", sa.audible && !sb.audible && overlapOf(sa, sb, sched.now) < 1_000, "overlap=${overlapOf(sa, sb, sched.now)}")
     }
 
+    // ---------------------------------------------------------------- automatic handoff after a headset route is lost
+    run {
+        val sched = VirtualScheduler(); val air = Air(sched); air.startScanning()
+        val safe = CoordinatorConfig(rollback = Rollback.SAFE_PAUSE)
+        val A = Phone(air, sched, "Phone A", 0)
+        val B = Phone(air, sched, "Phone B", 4_321)
+        A.boot(safe); B.boot(safe); sched.runFor(100)
+        expect("automatic route-loss handoff: pairing works", pair(sched, A, B))
+        sched.runFor(3000)
+        A.engine.play(); sched.runFor(3000)
+        expect("automatic route-loss handoff: source is playing before route loss", A.player.playing && !B.player.playing)
+        val t0 = sched.now
+        A.route = false
+        A.engine.onRouteChanged()
+        sched.runFor(18_000)
+        expect("automatic route-loss handoff: target takes over without a user tap",
+            !A.player.playing && B.player.playing && B.engine.debugOwner()?.first == B.id,
+            "A=${A.player.playing} B=${B.player.playing} owner=${B.engine.debugOwner()} events=" +
+                A.sink.lines.takeLast(20).joinToString(" | "))
+        expect("automatic route-loss handoff: never overlaps the two audio sources",
+            overlapSince(A.player, B.player, t0, sched.now) == 0L,
+            "overlap=${overlapSince(A.player, B.player, t0, sched.now)}ms")
+    }
+
+    // ---------------------------------------------------------------- automatic Spotify Connect handoff after route loss
+    run {
+        val sched = VirtualScheduler(); val air = Air(sched); air.startScanning()
+        val account = SpotifyAccount(sched)
+        val (A, sourceSpotify) = spotifyPhone(air, sched, "Phone A", 0, account, Rollback.SAFE_PAUSE)
+        val (B, targetSpotify) = spotifyPhone(air, sched, "Phone B", 7_777, account, Rollback.SAFE_PAUSE)
+        A.boot(); B.boot(); sched.runFor(100)
+        expect("automatic Spotify route-loss handoff: pairing works", pair(sched, A, B))
+        sourceSpotify.userPlay("spotify:track:continuous-instance"); sched.runFor(10_000)
+        val originalUri = account.uri
+        val t0 = sched.now
+        A.route = false
+        A.engine.onRouteChanged()
+        sched.runFor(18_000)
+        expect("automatic Spotify route-loss handoff: same active Spotify session continues on B",
+            !sourceSpotify.audible && targetSpotify.audible && account.uri == originalUri &&
+                B.engine.debugOwner()?.first == B.id,
+            "A=${sourceSpotify.audible} B=${targetSpotify.audible} uri=${account.uri} owner=${B.engine.debugOwner()}")
+        expect("automatic Spotify route-loss handoff: same-account transfer does not restart the track by URI",
+            targetSpotify.commands.none { it.second == "play" },
+            "target commands=${targetSpotify.commands}")
+        expect("automatic Spotify route-loss handoff: source and target audio intervals do not overlap",
+            overlapOf(sourceSpotify, targetSpotify, sched.now) == 0L,
+            "overlap=${overlapOf(sourceSpotify, targetSpotify, sched.now)}ms from t=$t0")
+    }
+    // ---------------------------------------------------------------- Spotify skip controls and track duration model
+    run {
+        val sched = VirtualScheduler(); val air = Air(sched); air.startScanning()
+        val account = SpotifyAccount(sched)
+        val (A, spotify) = spotifyPhone(air, sched, "Phone A", 0, account)
+        A.boot(); sched.runFor(100)
+        spotify.userPlay("spotify:track:skip-test"); sched.runFor(3000)
+        spotify.controller.skipNext(); sched.runFor(1500)
+        expect("spotify controls: skip next changes the active track in its context",
+            account.uri == "spotify:track:skip-test:next" && spotify.commands.any { it.second == "skip-next" },
+            "uri=${account.uri} commands=${spotify.commands}")
+        spotify.controller.skipPrevious(); sched.runFor(1500)
+        expect("spotify controls: skip previous is delivered to the active Spotify session",
+            spotify.commands.any { it.second == "skip-previous" })
+        expect("spotify controls: current track duration is available to the UI model",
+            account.state().durationMs == 210_000L)
+    }
     // ---------------------------------------------------------------- 7. codecs reject garbage
     run {
         val rnd = java.util.Random(7)

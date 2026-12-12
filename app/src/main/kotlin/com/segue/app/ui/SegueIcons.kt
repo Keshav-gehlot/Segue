@@ -19,6 +19,8 @@ object SegueIcons {
 
     val Play = icon("play", "M8,5v14l11,-7z")
     val Pause = icon("pause", "M6,19h4V5H6v14zM14,5v14h4V5h-4z")
+    val SkipPrevious = icon("skip_previous", "M6,6h2v12H6zM20,18L10,12l10,-6v12z")
+    val SkipNext = icon("skip_next", "M5,6l10,6-10,6zM17,6h2v12h-2z")
     val Add = icon("add", "M19,13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z")
     val Phone = icon("phone",
         "M17,1.01L7,1c-1.1,0 -2,0.9 -2,2v18c0,1.1 0.9,2 2,2h10c1.1,0 2,-0.9 2,-2V3c0,-1.1 -0.9,-1.99 -2,-1.99zM17,19H7V5h10v14z")

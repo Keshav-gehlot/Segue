@@ -10,7 +10,10 @@ data class SpotifyUi(
     val status: String = "",
     val title: String? = null,
     val artist: String? = null,
-    val needsClientId: Boolean = false
+    val needsClientId: Boolean = false,
+    val trackUri: String? = null,
+    val positionMs: Long = 0L,
+    val durationMs: Long = 0L
 )
 
 data class UiExtras(
@@ -46,6 +49,8 @@ interface UiActions {
     fun openBatterySettings()
     fun play()
     fun pause()
+    fun skipPrevious()
+    fun skipNext()
     fun handoff(peerId: Int)
     fun pull()
     fun useSpotify(on: Boolean)
@@ -53,6 +58,7 @@ interface UiActions {
     fun setSpotifyClientId(id: String)
     fun startPairing()
     fun confirmPairing(match: Boolean)
+    fun scanPairingCode()
     fun cancelPairing()
     fun dismissPairing()
     fun unpair(peerId: Int)

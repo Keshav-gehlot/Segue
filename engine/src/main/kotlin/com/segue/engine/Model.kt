@@ -114,7 +114,7 @@ class CsvEventSink(private val out: Writer) : EventSink {
 }
 
 data class EngineConfig(
-    val coordinator: CoordinatorConfig = CoordinatorConfig(),
+    val coordinator: CoordinatorConfig = CoordinatorConfig(rollback = Rollback.SAFE_PAUSE),
     /** Shown to the other phone at pairing, e.g. Build.MODEL. */
     val label: String = "phone",
     val handshakeTimeoutMs: Long = 10_000,
@@ -125,6 +125,10 @@ data class EngineConfig(
     /** The higher id also initiates once it has seen a member for this long without a link
      *  (the lower id may not be discovering it: discovery is often one-sided). */
     val fallbackInitiateMs: Long = 8_000,
+    /** Automatically request a safe handoff when the current media route disappears. */
+    val autoHandoffOnRouteLoss: Boolean = true,
+    /** Route changes must remain lost for this long before automatic handoff starts. */
+    val routeLossDebounceMs: Long = 350,
     val recentEvents: Int = 80
 )
 

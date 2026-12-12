@@ -1,6 +1,6 @@
 # Paper length plan (Keshav, 4 Dec 2026)
 
-**Target: 11 pages for the full paper, with a planned condensed version of 7–8 pages.** Pages are IEEE double-column, including references and author biographies. The paper is written so that the condensed version can be cut from the full one without rewriting.
+**Target: 11 pages for the full working paper and TMC submission, with an 8-page condensed version.** The TMC regular-paper limit is 12 pages including references and author biographies. Pages are IEEE double-column. The paper is written so that the condensed version can be cut from the full one without changing the core claims.
 
 **TMC rule:** 12 pages including references and bios are included in the price. At **11 pages there are no overlength charges** and 1 page of headroom. TMC has no short-paper category, so the 7–8-page version is for an IEEE conference (most allow 6–8 pages in IEEEtran conference mode; check the CFP).
 
@@ -33,11 +33,15 @@
 5. **Supplementary material** (separate file; doesn't count toward the page limit) receives proofs, extra experiments and implementation details, for both versions.
 6. **Check both builds whenever the paper changes:** compile both and record their page counts in SUBMISSION_CHECKLIST.md. Full must be ≤11; condensed must be ≤8 (aim for 7).
 
+## Latest reproducible build (12 Dec 2026)
+
+GitHub Actions paper run [48978295929](https://github.com/Keshav-gehlot/Segue/actions/runs/48978295929) passed all four builds and page-limit checks on the integrated head: master 11/12, TMC submission 11/11, condensed 8/8, supplement 3/4. The page checks run in `.github/workflows/paper.yml`; `scripts/check_paper_refs.py` runs before compilation and passed with 43 citation keys, 43 bibliography entries, no missing citations or refs, no unreferenced bibliography entries and only the two intentional long/short label variants.
+
 ## Builds (decided by Keshav, 4 Dec 2026)
 | Build | Command | Pages | Use |
 |---|---|---|---|
-| Master (full technical version) | `pdflatex segue_tmc` | 12 | Working master; all content |
-| 11-page submission version | `pdflatex -jobname=segue_tmc-11 "\def\ELEVEN{}\input{segue_tmc}"` | 10 | TMC target; survey table and full search method moved to the supplement, a 6-row closest-work table and a short search-method summary stay in the paper |
+| Master (full technical version) | `pdflatex segue_tmc` | 11 | Working master; all content except the theme-by-theme survey moved to Supplementary Table S1 |
+| 11-page submission version | `pdflatex -jobname=segue_tmc-11 "\def\ELEVEN{}\input{segue_tmc}"` | 11 | TMC target; survey table and full search method moved to the supplement, a 7-row closest-work table and a short search-method summary stay in the paper |
 | Condensed | `pdflatex -jobname=segue_tmc-short "\def\SHORT{}\input{segue_tmc}"` | 8 | Separate conference version |
 | Supplement | `pdflatex segue_supplement` | 3 | Table S1 (full comparison) and S2 (search method); reference numbers match the paper (shared `segue_refs.tex`) |
 

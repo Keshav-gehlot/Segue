@@ -1,6 +1,6 @@
 # Legal notes for the paper
 
-**Not legal advice.** These are research notes made by an AI assistant (Claude, Anthropic) on 3 Dec 2026 from the sources listed in §4. They tell Keshav what the rules say and what to ask. A person qualified to advise (SRMIST's legal cell, the guide, or counsel) must confirm them before any experiment that depends on them. Until then every conclusion below is labelled `reasoning`, meaning nobody qualified has checked it.
+**Not legal advice.** These are research notes initially drafted with Claude (Anthropic) on 3 Dec 2026 and updated with ChatGPT (OpenAI) on 12 Dec 2026 from the sources listed in §4. They identify legal issues to confirm; they are not a legal opinion. SRMIST's legal cell, the guide or qualified counsel must verify every conclusion before any experiment or deployment that depends on it.
 
 ## 1. Rules that apply to every project
 
@@ -11,20 +11,25 @@
 - **What this means here (`reasoning`):** every test must run on systems we own, or for which the owner gave written permission. Keep that permission with the experiment log. The permission is what keeps an experiment outside section 43.
 
 ### 1.2 Digital Personal Data Protection Act, 2023 and DPDP Rules, 2025
-- **Commencement:** the obligations that matter for research (sections 3–17, including the section 17 exemptions, and Rules 3 and 5–16) start **18 months after the Rules were published on 13 Nov 2025**. The Government's own press release PIB 2336151 (14 Nov 2026) gives **13 May 2027**. One secondary summary (DSCI) says 13 March 2027; it disagrees with the 18-month wording and the PIB date, so it is not used. Until that date those sections are not yet in force (source: dpdprules.org, which quotes the Gazette).
-- **Section 44(2)** omits IT Act section 43A on the same date. Until then, section 43A and the SPDI Rules 2011 still apply to a body corporate handling sensitive personal data. **The SPDI Rules were not read.**
-- **Research exemption, section 17(2)(b) (read directly, verbatim quote):** the Act does not apply to processing "necessary for research, archiving or statistical purposes if the personal data is not to be used to take any decision specific to a Data Principal and such processing is carried on in accordance with such standards as may be prescribed".
-- **Rule 16 + Second Schedule:** the prescribed standards are:
-  - lawful processing;
-  - only for the research purpose;
-  - limited to the personal data necessary;
-  - reasonable efforts at accuracy;
-  - kept only as long as needed;
-  - reasonable security safeguards against breach;
-  - accountability of whoever decides the purpose and means.
-  The Second Schedule was read on a secondary site (dpdpa.com); the official Gazette PDF was not opened.
-- **What this means here (`reasoning`):** design every study to meet those seven standards now, before 13 May 2027, so nothing has to change on that date. The exemption covers research only. **It does not cover any use that takes a decision about a specific person.**
-- **Ethics approval comes in addition to the law, not instead of it.** IEEE policy and SRMIST both require ethics committee approval and consent for studies with people, whatever DPDP says.
+
+- **Official Act commencement schedule (read from Gazette G.S.R. 843(E), 13 Nov 2025):**
+  - The definitions and institutional/administrative provisions listed in paragraph (a) commenced on 13 November 2025.
+  - Section 6(9) and section 27(1)(d) commenced one year after Gazette publication, on **13 November 2026**.
+  - Sections 3–17 (including the research exemption in section 17(2)(b)), the remaining listed provisions and section 44(2) commence eighteen months after Gazette publication, on **13 May 2027**.
+  - The Gazette text is available from the official eGazette: https://egazette.gov.in/WriteReadData/2025/267647.pdf (G.S.R. 843(E)).
+- **Official Rules commencement schedule (read from Gazette G.S.R. 846(E), 13 Nov 2025):**
+  - Rules 1, 2 and 17–21 commenced on publication.
+  - Rule 4 commenced one year later, **13 November 2026**.
+  - Rules 3, 5–16, 22 and 23 commence eighteen months after publication, **13 May 2027**.
+  - Official Gazette PDF: https://egazette.gov.in/WriteReadData/2025/267650.pdf (G.S.R. 846(E)); MeitY-hosted copy: https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf.
+- **Corrigendum:** G.S.R. 892(E), 10 December 2025, corrected the commencement wording to count from publication in the Official Gazette. It did not move the dates above. The corrected Rules should be read with that corrigendum.
+- **Subsequent change:** S.O. 5458(E), published in the Gazette on 6 October 2026, amended wording in sections 9(1) and 10(2)(c)(ii); secondary summaries report that it did not change the phased commencement dates. The amended Act text must be checked before relying on either section. Source pointer: https://www.tcsa.in/learn/dpdp-act-and-rules-official-text.
+- **Status on 12 December 2026:** Rule 4 and sections 6(9) / 27(1)(d) are now in force. The main data-processing provisions in sections 3–17, including section 17(2)(b), and Rules 3 and 5–16 are **not yet in force**; their scheduled date is 13 May 2027.
+- **Section 44(2)** omits IT Act section 43A on the same 18-month schedule, 13 May 2027. Until that date, section 43A and the SPDI Rules 2011 may remain relevant to a body corporate handling sensitive personal data. **The SPDI Rules were not read for these notes.**
+- **Research exemption (section 17(2)(b), not yet commenced as of 12 Dec 2026):** once in force, the Act will not apply to processing necessary for research, archiving or statistical purposes if personal data is not used to take a decision specific to a Data Principal and processing follows prescribed standards. This is a conditional exemption, not a blanket exemption for anything labelled research.
+- **Rule 16 and the Second Schedule (also scheduled for 13 May 2027):** the described standards include lawful processing, use only for the research purpose, data minimisation, reasonable efforts at accuracy, retention only as needed, reasonable security safeguards and accountability. Rule 16 is not yet in force on the date of these notes.
+- **What this means here (reasoning, not legal advice):** Segue should be designed now around data minimisation, pseudonymisation, access control, retention limits and secure storage. Do not claim that section 17(2)(b) is an available exemption today. Do not rely on it after 13 May 2027 without checking the enacted text, Rule 16 / Second Schedule conditions and institutional interpretation. A lawyer or SRMIST legal cell must confirm which rules apply to the actual study and app deployment.
+- **Ethics approval comes in addition to the law, not instead of it.** IEEE policy and SRMIST may require ethics committee approval and consent for studies with people regardless of whether a statutory research exemption is available.
 
 ### 1.3 SRMIST ethics committee (read directly from srmist.edu.in)
 - B.Tech projects go to the **SRM MCH&RC Institute Ethics Sub-Committee (Human Studies)** using **Form A**.
@@ -47,7 +52,7 @@
 ## 3. What Keshav must still confirm (only a person can)
 1. Ask SRMIST's legal cell or your guide to confirm §1–§2. Get the answer in writing and keep it with the paper's ethics records.
 2. Ask your guide whether studies by CET students use the SRM MCH&RC ethics sub-committee or a separate committee.
-3. Before 13 May 2027, re-check that the DPDP commencement date has not changed.
+3. Re-check the official Gazette for any further amendment before starting the device campaign or submitting the paper; the principal provisions are currently scheduled to commence on 13 May 2027.
 
 ## 4. Sources (3 Dec 2026)
 | Source | Access | Notes |
@@ -55,9 +60,10 @@
 | AWS Penetration Testing policy, aws.amazon.com/security/penetration-testing/ | read-directly | page updated 17 Nov 2026 |
 | Microsoft Security Testing Rules of Engagement, microsoft.com/en-us/msrc/pentest-rules-of-engagement | read-directly | |
 | IT Act 2000 ss. 43, 66, 72A: indiacode.ecourtsindia.com (republishes India Code; text as on 2 Dec 2026) | read-directly (secondary) | official indiacode.nic.in PDF blocked from this container |
-| DPDP Act 2023 s. 17: verbatim on dpdprules.org; MeitY Gazette PDF excerpt via search summary | read-directly (secondary) + search-summary | official PDF not opened |
-| DPDP Rules 2025 r. 16 and commencement: dpdprules.org (quotes Gazette G.S.R. 846(E) and PIB 2336151) | read-directly (secondary) | |
-| DPDP Rules 2025 Second Schedule: dpdpa.com/schedule/schedule2.html | read-directly (secondary) | official Gazette not opened |
-| DSCI summary of DPDP Rules 2025 (dsci.in) | read-directly | gives 13 Mar 2027 for commencement; conflicts with Gazette and PIB, not used |
+| DPDP Act commencement G.S.R. 843(E), 13 Nov 2025: https://egazette.gov.in/WriteReadData/2025/267647.pdf | Gazette source, text verified from official search excerpt | staggered commencement dates recorded above |
+| DPDP Rules G.S.R. 846(E), 13 Nov 2025: https://egazette.gov.in/WriteReadData/2025/267650.pdf and MeitY copy | Gazette source, text verified from official search excerpt | Rule 1 phased commencement |
+| Rules corrigendum G.S.R. 892(E), 10 Dec 2025: https://egazette.gov.in/WriteReadData/2025/268455.pdf | official Gazette URL identified; contents not fully reviewed in this pass | no commencement-date change indicated |
+| S.O. 5458(E), Gazette dated 6 Oct 2026 | secondary gazette summary at tcsa.in | section 9/10 wording; re-check current official consolidated Act |
+| DPDP Rules Second Schedule | not independently read directly from official Gazette for these notes | standards summarised; legal cell should verify |
 | SRMIST IEC page, Form A, consent template (srmist.edu.in, webstor.srmist.edu.in) | read-directly | |
 | **Not read:** SPDI Rules 2011, DPDP s. 7, Spotify Developer Terms, WhatsApp Terms of Service, the dataset licence (NTP) | — | |

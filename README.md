@@ -1,6 +1,8 @@
 # Segue
 
 [![Build](https://github.com/Keshav-gehlot/Segue/actions/workflows/build.yml/badge.svg)](https://github.com/Keshav-gehlot/Segue/actions/workflows/build.yml)
+[![Formal protocol verification](https://github.com/Keshav-gehlot/Segue/actions/workflows/formal.yml/badge.svg)](https://github.com/Keshav-gehlot/Segue/actions/workflows/formal.yml)
+[![Paper builds](https://github.com/Keshav-gehlot/Segue/actions/workflows/paper.yml/badge.svg)](https://github.com/Keshav-gehlot/Segue/actions/workflows/paper.yml)
 
 Segue moves music playback between Android devices that share multipoint Bluetooth earbuds.
 It uses break-before-make: the source pauses before the target starts, and the target resumes
@@ -17,7 +19,8 @@ device measurements; [`TESTING.md`](TESTING.md) is the plan for collecting them.
 ```
 core/     protocol: HandoffCoordinator, handshake, SecureChannel, codecs (pure Kotlin)
           core/src/test: fault-injection simulator, security experiments, self-tests
-engine/   links, SAS pairing, write-ahead persistence, ownership sync, test campaign, log export (pure Kotlin)
+engine/   links, SAS pairing, write-ahead persistence, ownership sync, route-loss automation,
+          Spotify session controls, test campaign, log export (pure Kotlin)
 buds/     realme Buds control protocol from RealBuds (GPL-3.0; see buds/README.md)
 app/      Android: foreground service, Nearby Connections, audio-route check, Spotify binding,
           AudioTrack reference player, Keystore identity, Compose UI (Listen, Devices, Earbuds, Lab tabs),
@@ -26,20 +29,22 @@ results/  outputs of the simulation and security runs reported in the paper, and
 scripts/  analyze_handoffs.py (device logs), measure_audio.py (microphone recordings),
           make_figures.py (paper figures from results/)
 paper/    LaTeX source (IEEEtran), PDF, revision notes; history/ has the pre-review version
+formal/   Tamarin symbolic model of the SG2 handshake and its proof assumptions
 tools/compile-check/  offline type-check of the app code (used before CI existed); tools/ci/ helps CI report errors
 TESTING.md  device test plan (vivo X80, iQOO 7, OnePlus Pad 3, realme Buds Air 8)
+docs/IMPLEMENTATION_LOG.md  dated implementation record, checks and remaining blockers
 ```
 
 ## What has been verified, and how
 
 | Part | Status |
 |---|---|
-| `:core` | Self-tests pass (20 checks). Since the simulation was first reported: state export/import, `allowHandoffHere()`, and one fix found by the automated campaign (a target that crashed after stopping but before starting resumed a stale position instead of the transferred snapshot). The simulation was re-run with the fix: 24 of 120 rows moved by one or two attempts; pooled dual playback and the paper's tables are unchanged. `results/` holds the re-run. |
-| `:engine` | 90 end-to-end checks pass, with simulated phones on a virtual clock running the real handshake, AES-GCM channel, coordinator and file persistence (`./gradlew :engine:selfTest`). They include a full *Quick check* campaign run against ground truth, the log export, reconnection with Nearby-like discovery (one report per session, one-sided discovery), and the Spotify controller against a model of Spotify Connect (one account and two accounts). |
-| Android app (`:app`, including the Compose UI and the Nearby Connections binding) | **Builds.** GitHub Actions compiles it against the real libraries and produces a debug APK on every push (first green build: 16 Nov 2026). |
-| Earbuds tab (`:buds`, realme Buds control from RealBuds) | **Builds** in CI (first green build: 12 Dec 2026, Segue 0.6.0). Not yet run against the earbuds from Segue. The protocol behaviour comes from RealBuds' notes and one RealBuds log from our Buds Air 8; see `buds/README.md`. |
+| `:core` | Protocol self-tests include SAS QR validation and an explicit-state exploration of the two-device SAFE_PAUSE abstraction. The exploration covers delayed/lost message transitions, coordinator crashes and restarts while external players persist; it is not a full R1–R7 proof. Since the simulation was first reported: state export/import, `allowHandoffHere()`, and one fix found by the automated campaign (a target that crashed after stopping but before starting resumed a stale position instead of the transferred snapshot). The simulation was re-run with the fix: 24 of 120 rows moved by one or two attempts; pooled dual playback and the paper's tables are unchanged. `results/` holds the re-run. |
+| `:engine` | End-to-end checks cover simulated pairing, labelled peers, handoff, pull, ownership, fault injection, persistence, Spotify models, reconnection and automatic route-loss handoff. The route-loss path uses fresh authenticated peer status and the existing break-before-make transaction; no blind takeover occurs on phone-link loss. The production `EngineConfig` defaults to `SAFE_PAUSE`; research harnesses select policies explicitly. Log export is staged and ZIP-validated before bytes are copied to the caller. |
+| Android app (`:app`, including the Compose UI and the Nearby Connections binding) | **Builds.** The Listen screen adds Spotify previous/next controls and a live elapsed/total-time bar. Progress refresh is local to the UI and does not flood peer STATUS messages. GitHub Actions compiles against the real libraries and produces a debug APK. |
+| Earbuds tab (`:buds`, realme Buds control from RealBuds) | **Builds** in CI. The UI now offers Standard / LHDC / Spatial audio as mutually exclusive choices when both features are reported. Still not physically validated from Segue; see `buds/README.md`. |
 | Automated device tests | The in-app campaign (Lab tab) and log export are built and pass in simulation; see `TESTING.md`. |
-| Spotify | The adapter is built and its logic passes against a model of how Spotify behaves. **It has not yet run against the real Spotify app.** |
+| Spotify | The adapter exposes previous/next controls and current track duration. Same-account route-loss handoff is model-tested to switch the existing Spotify Connect session rather than create a new `play(uri)` instance. Different-account fallback restores URI and position only, not the original queue/context. **It has not yet run against the real Spotify app.** |
 | Running on devices | Installed and paired on the test devices. **No measurements yet**; `TESTING.md` is the plan. |
 | `scripts/analyze_handoffs.py` | Checked on the engine-test logs: it recovers handoff timing exactly and classifies every campaign case and overlap with 0 mismatches against ground truth. Accepts exported ZIPs. |
 | `scripts/measure_audio.py` | Checked on synthetic recordings with known gaps (250–410 ms), position errors (−40 to +100 ms) and a 6 dB level change between phones. All edges were within ±2 ms. |
@@ -60,8 +65,11 @@ adb -s <phoneB> install app/build/outputs/apk/debug/app-debug.apk
 `segue-debug-apk` artifact (you must be signed in to GitHub), unzip it and install `app-debug.apk`.
 It is a debug build signed with a throwaway key, so install the same file on every device.
 
-The same workflow runs the protocol and engine tests and re-runs the paper's simulation, failing
-if the output differs from `results/handoff_sim.csv` by a single byte.
+The Build workflow runs protocol and engine tests, the explicit-state SAFE_PAUSE exploration,
+the automatic route-loss and Spotify continuity model tests, simulation reproduction, security/table
+checks and the Android APK build. The separate Formal workflow installs pinned Tamarin Prover 1.12.0
+and verifies the symbolic SG2 handshake model; see `formal/README.md`. The production engine
+configuration defaults to `SAFE_PAUSE`; research variants remain explicitly configured.
 
 ## Reproducing the paper's results
 
@@ -72,7 +80,7 @@ not the Android SDK. One command rebuilds and checks everything that does not ne
 scripts/reproduce.sh        # JDK 17+, Python 3, pdflatex, pdfinfo; SKIP_PAPER=1 skips the LaTeX builds
 ```
 
-It runs the 20 protocol self-tests, the handoff simulation (5 variants x 24 settings x 50,000 trials,
+It runs the core protocol self-tests and SAFE_PAUSE model exploration, the handoff simulation (5 variants x 24 settings x 50,000 trials,
 about 1 min on 2 cores) and the security tests, compares their output with `results/`, checks every
 number in the paper's simulation and security tables against those files
 (`scripts/paper_tables.py --check`), redraws the figures at 300 dpi and builds the four PDFs.
@@ -92,7 +100,7 @@ Python packages are pinned in `scripts/requirements.txt`. CI runs the same check
 To run the steps one at a time:
 
 ```
-./gradlew :core:selfTest                      # 20 protocol checks
+./gradlew :core:selfTest                      # protocol checks + SAFE_PAUSE state exploration
 ./gradlew :core:experiments                   # writes core/build/results/handoff_sim.csv
 cmp core/build/results/handoff_sim.csv results/handoff_sim.csv   # should be identical (fixed seeds)
 ./gradlew :core:securityExperiments           # writes core/build/results/security.csv
@@ -118,13 +126,14 @@ To rebuild only the TMC paper, run `cd paper && pdflatex segue_tmc.tex` (twice);
 ## First run
 
 1. **Start it.** Open Segue on both phones and grant *Nearby devices*. Notifications are optional, and location is asked for only on Android 12.
-2. **Pair.** On both phones open **Devices** and tap **Add**. Each shows a 6-digit code; tap **They match** on both. The pairing is commit-then-reveal, so an attacker can't choose the code. Nothing is saved until both phones have confirmed and the authenticated handshake has run.
+2. **Pair.** On both phones open **Devices** and tap **Add**. Each shows a 6-digit code and a QR representation of the same SAS. Compare the digits or scan the other phone's Segue QR, then confirm on both. The QR carries no keys or extra trust material: commit-then-reveal and the authenticated handshake are unchanged. Nothing is saved until both phones have confirmed and the handshake succeeds.
 3. **Play.** Connect the earbuds to both phones (multipoint) and tap **Play test track** on phone A.
 4. **Move playback.** You have three options:
    - **Send to phone B** on phone A (push).
    - **Move playback here** on phone B (pull). Both keep the position.
    - **Play here now** on phone B. This is an instant claim: phone A pauses, and B resumes its own position.
 5. **Earbud button.** The earbud play/pause tap goes to the phone that is currently the audio source. Segue receives it through a MediaSession.
+6. **Automatic route-loss handoff.** When the active phone's media route to the earbuds disappears, Segue waits for a short debounce, then attempts a normal authenticated handoff to a connected peer whose route is freshly reported ready. No manual tap is needed when that route-loss event and peer link remain observable.
 
 Before measuring anything, do the plan's **Phase 0** by hand. Pause on A, then play on B, and confirm that your earbuds really switch source and how long that takes. Segue coordinates the phones but cannot force the earbuds to switch.
 
@@ -173,7 +182,8 @@ These are implementation choices the paper's implementation section should menti
 ## Known limitations
 
 - **Players.** The built-in test track and Spotify (Premium, through Spotify's App Remote SDK; see `TESTING.md`). With Spotify, only the current track and position move when the devices use different accounts; with one account Spotify moves its whole session. Segue cannot tell Spotify's audio from another app's: if a second app plays media on a device while Spotify is playing elsewhere on the same account, Segue may take that as Spotify starting there.
-- **No automatic trigger yet.** Handoffs are push, pull or claim, as the handover recommends until reliable proximity signals exist.
+- **Automatic handoff trigger.** Segue reacts to an Android media-route loss, not to phone-to-phone link loss alone. If Nearby itself disconnects first, the remaining device will not start from stale state; this avoids an unsafe blind takeover. Android/earbud firmware must report the route transition for the trigger to fire. See `docs/AUTOMATIC_HANDOFF.md`.
+- **Membership revocation.** Removing a peer is local-only until the multi-device revocation and offline recovery protocol is implemented. The safety requirements and proposed protocol are in `docs/GROUP_REVOCATION_DESIGN.md`; do not treat a local removal as a group-wide revocation.
 - **Battery.** Nearby advertising and discovery run whenever Segue is on.
 - **Restart after process death.** Android's background-start limits may stop the foreground service from coming back on its own. Reopening the app restarts it.
 - **Radios.** From late 2026, Nearby Connections no longer turns Bluetooth or Wi-Fi on by itself (Google, July 2026). The app warns when Bluetooth is off.

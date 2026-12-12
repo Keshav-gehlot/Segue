@@ -22,9 +22,17 @@ import com.spotify.sdk.android.auth.AuthorizationClient
 import com.spotify.sdk.android.auth.AuthorizationRequest
 import com.spotify.sdk.android.auth.AuthorizationResponse
 import com.segue.core.MsgType
+import com.segue.core.Enrolment
+import com.segue.engine.PairingView
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import android.widget.Toast
+import android.provider.DocumentsContract
 import com.segue.core.Phase
 import com.segue.engine.Campaign
 import com.segue.engine.EngineState
+import java.io.File
 import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -93,11 +101,24 @@ class MainActivity : ComponentActivity() {
         if (uri != null && s != null) {
             ui = ui.copy(notice = "Exporting…")
             Thread {
+                val temp = File.createTempFile("segue-export-", ".zip", cacheDir)
                 val msg = try {
-                    val n = contentResolver.openOutputStream(uri)?.use { s.exportLogs(it) }
-                    if (n != null) "Saved $n log file(s) in one ZIP" else "Could not open the chosen file"
-                } catch (e: IOException) {
-                    "Export failed: ${e.message}"
+                    // Construct and CRC-validate the complete ZIP locally before touching the SAF
+                    // destination. The provider may still fail during the final copy.
+                    val n = java.io.FileOutputStream(temp).use { s.exportLogs(it) }
+                    val destination = contentResolver.openOutputStream(uri, "wt")
+                        ?: throw IOException("Could not open the chosen file")
+                    destination.use { out ->
+                        temp.inputStream().use { input -> input.copyTo(out, 64 * 1024) }
+                    }
+                    "Saved $n log file(s) in one ZIP"
+                } catch (e: Exception) {
+                    val removed = runCatching { DocumentsContract.deleteDocument(contentResolver, uri) }
+                        .getOrDefault(false)
+                    "Export failed: ${e.message}" +
+                        if (removed) " (partial destination removed)" else " (the provider may have left a partial file)"
+                } finally {
+                    temp.delete()
                 }
                 runOnUiThread { ui = ui.copy(notice = msg) }
             }.start()
@@ -140,7 +161,18 @@ class MainActivity : ComponentActivity() {
         UiExtras(
             routeDescription = s.route.describe(),
             earbudsReady = s.route.isReady(),
-            spotify = s.spotify?.view()?.let { v -> SpotifyUi(v.connected, v.status, v.title, v.artist, v.needsClientId) },
+            spotify = s.spotify?.view()?.let { v ->
+                SpotifyUi(
+                    connected = v.connected,
+                    status = v.status,
+                    title = v.title,
+                    artist = v.artist,
+                    needsClientId = v.needsClientId,
+                    trackUri = v.uri,
+                    positionMs = v.positionMs,
+                    durationMs = v.durationMs
+                )
+            },
             transportError = s.transport.lastError,
             foregroundError = s.foregroundError,
             logPath = s.eventLog?.file?.absolutePath
@@ -162,6 +194,8 @@ class MainActivity : ComponentActivity() {
         }
         override fun play() { service?.engine?.play() }
         override fun pause() { service?.engine?.pause() }
+        override fun skipPrevious() { service?.skipPrevious() }
+        override fun skipNext() { service?.skipNext() }
         override fun handoff(peerId: Int) { service?.engine?.handoffTo(peerId) }
         override fun pull() { service?.engine?.pullHere() }
         override fun useSpotify(on: Boolean) {
@@ -180,6 +214,31 @@ class MainActivity : ComponentActivity() {
         }
         override fun startPairing() { service?.engine?.beginPairing() }
         override fun confirmPairing(match: Boolean) { service?.engine?.confirmPairing(match) }
+        override fun scanPairingCode() {
+            val s = service ?: return
+            val expected = (s.lastState?.pairing as? PairingView.Compare)?.sas ?: return
+            val options = GmsBarcodeScannerOptions.Builder()
+                .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+                .build()
+            GmsBarcodeScanning.getClient(this@MainActivity, options).startScan()
+                .addOnSuccessListener { barcode ->
+                    val scanned = Enrolment.parseSasQrPayload(barcode.rawValue.orEmpty())
+                    when {
+                        scanned == null -> Toast.makeText(
+                            this@MainActivity, "That is not a Segue pairing QR.", Toast.LENGTH_SHORT
+                        ).show()
+                        scanned == expected -> s.engine.confirmPairing(true)
+                        else -> s.engine.confirmPairing(false)
+                    }
+                }
+                .addOnFailureListener { error ->
+                    Toast.makeText(
+                        this@MainActivity,
+                        "QR scan failed: ${error.localizedMessage ?: "scanner unavailable"}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+        }
         override fun cancelPairing() { service?.engine?.cancelPairing() }
         override fun dismissPairing() { service?.engine?.dismissPairingResult() }
         override fun unpair(peerId: Int) { service?.engine?.unpair(peerId) }
