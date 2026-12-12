@@ -95,6 +95,8 @@ class SpotifyPlayer(
                 .setErrorCallback { e -> log("play failed: ${e.message}") }
         }
         override fun seekTo(positionMs: Long) { remote?.playerApi?.seekTo(positionMs)?.setErrorCallback { e -> log("seek failed: ${e.message}") } }
+        override fun skipNext() { remote?.playerApi?.skipNext()?.setErrorCallback { e -> log("skip next failed: ${e.message}") } }
+        override fun skipPrevious() { remote?.playerApi?.skipPrevious()?.setErrorCallback { e -> log("skip previous failed: ${e.message}") } }
         override fun switchToLocalDevice(done: () -> Unit) {
             val r = remote ?: run { done(); return }
             r.connectApi.connectSwitchToLocalDevice()
