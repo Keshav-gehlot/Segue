@@ -22,6 +22,12 @@ import com.spotify.sdk.android.auth.AuthorizationClient
 import com.spotify.sdk.android.auth.AuthorizationRequest
 import com.spotify.sdk.android.auth.AuthorizationResponse
 import com.segue.core.MsgType
+import com.segue.core.Enrolment
+import com.segue.engine.PairingView
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import android.widget.Toast
 import com.segue.core.Phase
 import com.segue.engine.Campaign
 import com.segue.engine.EngineState
@@ -180,6 +186,31 @@ class MainActivity : ComponentActivity() {
         }
         override fun startPairing() { service?.engine?.beginPairing() }
         override fun confirmPairing(match: Boolean) { service?.engine?.confirmPairing(match) }
+        override fun scanPairingCode() {
+            val s = service ?: return
+            val expected = (s.lastState?.pairing as? PairingView.Compare)?.sas ?: return
+            val options = GmsBarcodeScannerOptions.Builder()
+                .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+                .build()
+            GmsBarcodeScanning.getClient(this@MainActivity, options).startScan()
+                .addOnSuccessListener { barcode ->
+                    val scanned = Enrolment.parseSasQrPayload(barcode.rawValue.orEmpty())
+                    when {
+                        scanned == null -> Toast.makeText(
+                            this@MainActivity, "That is not a Segue pairing QR.", Toast.LENGTH_SHORT
+                        ).show()
+                        scanned == expected -> s.engine.confirmPairing(true)
+                        else -> s.engine.confirmPairing(false)
+                    }
+                }
+                .addOnFailureListener { error ->
+                    Toast.makeText(
+                        this@MainActivity,
+                        "QR scan failed: ${error.localizedMessage ?: "scanner unavailable"}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+        }
         override fun cancelPairing() { service?.engine?.cancelPairing() }
         override fun dismissPairing() { service?.engine?.dismissPairingResult() }
         override fun unpair(peerId: Int) { service?.engine?.unpair(peerId) }
