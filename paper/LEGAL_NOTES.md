@@ -1,6 +1,6 @@
 # Legal notes for the paper
 
-**Not legal advice.** These are research notes made by an AI assistant (Claude, Anthropic) on 3 Dec 2026 from the sources listed in §4. They tell Keshav what the rules say and what to ask. A person qualified to advise (SRMIST's legal cell, the guide, or counsel) must confirm them before any experiment that depends on them. Until then every conclusion below is labelled `reasoning`, meaning nobody qualified has checked it.
+**Not legal advice.** These are research notes initially drafted with Claude (Anthropic) on 3 Dec 2026 and updated with ChatGPT (OpenAI) on 12 Dec 2026 from the sources listed in §4. They identify legal issues to confirm; they are not a legal opinion. SRMIST's legal cell, the guide or qualified counsel must verify every conclusion before any experiment or deployment that depends on it.
 
 ## 1. Rules that apply to every project
 
@@ -62,7 +62,7 @@
 | IT Act 2000 ss. 43, 66, 72A: indiacode.ecourtsindia.com (republishes India Code; text as on 2 Dec 2026) | read-directly (secondary) | official indiacode.nic.in PDF blocked from this container |
 | DPDP Act commencement G.S.R. 843(E), 13 Nov 2025: https://egazette.gov.in/WriteReadData/2025/267647.pdf | Gazette source, text verified from official search excerpt | staggered commencement dates recorded above |
 | DPDP Rules G.S.R. 846(E), 13 Nov 2025: https://egazette.gov.in/WriteReadData/2025/267650.pdf and MeitY copy | Gazette source, text verified from official search excerpt | Rule 1 phased commencement |
-| Rules corrigendum G.S.R. 892(E), 10 Dec 2025 | secondary Gazette index; corrigendum content needs full official-text review | no date change indicated |
+| Rules corrigendum G.S.R. 892(E), 10 Dec 2025: https://egazette.gov.in/WriteReadData/2025/268455.pdf | official Gazette URL identified; contents not fully reviewed in this pass | no commencement-date change indicated |
 | S.O. 5458(E), Gazette dated 6 Oct 2026 | secondary gazette summary at tcsa.in | section 9/10 wording; re-check current official consolidated Act |
 | DPDP Rules Second Schedule | not independently read directly from official Gazette for these notes | standards summarised; legal cell should verify |
 | SRMIST IEC page, Form A, consent template (srmist.edu.in, webstor.srmist.edu.in) | read-directly | |
