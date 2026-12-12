@@ -2,6 +2,7 @@
 
 [![Build](https://github.com/Keshav-gehlot/Segue/actions/workflows/build.yml/badge.svg)](https://github.com/Keshav-gehlot/Segue/actions/workflows/build.yml)
 [![Formal protocol verification](https://github.com/Keshav-gehlot/Segue/actions/workflows/formal.yml/badge.svg)](https://github.com/Keshav-gehlot/Segue/actions/workflows/formal.yml)
+[![Paper builds](https://github.com/Keshav-gehlot/Segue/actions/workflows/paper.yml/badge.svg)](https://github.com/Keshav-gehlot/Segue/actions/workflows/paper.yml)
 
 Segue moves music playback between Android devices that share multipoint Bluetooth earbuds.
 It uses break-before-make: the source pauses before the target starts, and the target resumes
