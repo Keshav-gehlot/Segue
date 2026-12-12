@@ -6,7 +6,7 @@ Segue can automatically move a playing session when Android reports that the cur
 lost its media route to the Bluetooth earbuds.
 
 1. The engine observes a transition from a ready media route to no usable media route.
-2. It waits for the configurable debounce (\`EngineConfig.routeLossDebounceMs\`, default 350 ms)
+2. It waits for the configurable debounce (`EngineConfig.routeLossDebounceMs`, default 350 ms)
    to avoid reacting to short route flaps.
 3. It selects a connected, authenticated peer whose last STATUS report is fresh (within two ping
    intervals plus one second), whose media route is ready, and which is not already playing.
@@ -16,8 +16,8 @@ lost its media route to the Bluetooth earbuds.
    policy, uncertain rollback prefers silence over resuming a source that might overlap.
 
 This is not a blind takeover. A stale peer report can lead to a rejected PREPARE, but it does not
-authorize the target to start independently. Set \`autoHandoffOnRouteLoss=false\` to disable the
-feature; set \`routeLossDebounceMs\` to tune its route-flap filter.
+authorize the target to start independently. Set `autoHandoffOnRouteLoss=false` to disable the
+feature; set `routeLossDebounceMs` to tune its route-flap filter.
 
 ## Spotify: same Connect session vs. separate accounts
 
@@ -57,8 +57,8 @@ connected owner and the coordinator is idle. The elapsed time and track duration
 progress indicator. The time refresh runs locally in the UI; it does not broadcast a protocol
 STATUS message every second.
 
-\`Previous\` follows Spotify's player semantics (restart the current track when appropriate, or
-go to the previous track); \`Next\` requests the next track. These buttons control Spotify's active
+`Previous` follows Spotify's player semantics (restart the current track when appropriate, or
+go to the previous track); `Next` requests the next track. These buttons control Spotify's active
 Connect session, so they are only exposed on the phone currently owning Segue playback.
 
 ## Verification
@@ -66,7 +66,7 @@ Connect session, so they are only exposed on the phone currently owning Segue pl
 The engine test model exercises route-loss handoff with two phones and asserts that the receiving
 phone takes over without a manual action and that their simulated audio intervals do not overlap.
 A Spotify Connect model test checks same-account continuity: URI remains the same, the target
-does not create a new \`play(uri)\` operation, and source/target intervals do not overlap.
+does not create a new `play(uri)` operation, and source/target intervals do not overlap.
 
 These are deterministic software-model checks, not real device, Bluetooth-range, acoustic or
-Spotify-service measurements. Follow \`TESTING.md\` for the physical campaign.
+Spotify-service measurements. Follow `TESTING.md` for the physical campaign.
