@@ -97,7 +97,7 @@ This paper makes four contributions:
 % =====================================================================
 \section{Literature Survey}\label{sec:related}
 
-We found no peer-reviewed work that specifies or evaluates exclusive playback handoff between phones that share a headset. Products and patents cover parts of the problem: vendor features switch a supported headset between a user's devices, and patents describe moving a playback position to another device and commanding a headset to change its connection. The descriptions we examined do not analyse behaviour under message loss, clock skew or coordinator crashes, which is where our contribution lies. \fullonly{Table~\ref{tab:survey} summarises the nearest work in eight themes.}\shortonly{The next paragraph summarises the closest work by theme; the full comparison in eight themes is Table~S1 of the supplementary material.}\ifelevenversion Table~\ref{tab:closest} lists the closest work; the full comparison in eight themes is Table~S1 of the supplementary material.\fi
+We found no peer-reviewed work that specifies or evaluates exclusive playback handoff between phones that share a headset. Products and patents cover parts of the problem: vendor features switch a supported headset between a user's devices, and patents describe moving a playback position to another device and commanding a headset to change its connection. The descriptions we examined do not analyse behaviour under message loss, clock skew or coordinator crashes, which is where our contribution lies. \fullonly{The complete eight-theme comparison appears as Table~S1 in the supplementary material.}\shortonly{The next paragraph summarises the closest work by theme; the full comparison in eight themes is Table~S1 of the supplementary material.}\ifelevenversion Table~\ref{tab:closest} lists the closest work; the full comparison in eight themes is Table~S1 of the supplementary material.\fi
 \ifelevenversion{\begin{table}[t]
 \caption{Closest Work and Its Gap for Exclusive Playback Handoff}\label{tab:closest}
 \centering\footnotesize
@@ -107,6 +107,7 @@ We found no peer-reviewed work that specifies or evaluates exclusive playback ha
 \midrule
 Apple Handoff~\cite{stute2021} & Continuity between one user's Apple devices; attacked for tracking, DoS and MitM & One vendor account; no playback arbitration\\
 Vendor audio switching~\cite{applesw,samsungsw,googlesw} & Headset follows the device where audio starts & Vendor-controlled; behaviour under loss and crashes unspecified\\
+Bluetooth aggregation~\cite{bluetoothaggregation2025} & ESP32 mixes concurrent source streams & Aggregation via intermediary, not exclusive phone-to-phone handoff\\
 Nearby Connections~\cite{antonioli2019} & Local transport; connection-manipulation and range-extension attacks shown & No countermeasures proposed\\
 Flux, Baton~\cite{flux2015,baton2014} & Migrate app state between Android devices & Need their own system on both devices; user-initiated\\
 Patents~\cite{arora2015,zhang2006,trip2018} & Resume playback elsewhere; tell a headset to switch & No analysis of loss, skew or crashes\\
@@ -115,50 +116,13 @@ Leases~\cite{gray1989} & Time-limited rights with physical clocks & Client--serv
 \end{tabularx}
 \end{table}}\fi
 
-\fullonly{\textbf{Search method and limits.} In November 2026 we searched with a general web search engine and a research-paper index covering arXiv and biomedical literature, on Bluetooth multipoint and audio handover, continuity-protocol security, Nearby Connections, session and task migration, leases and fencing, media synchronisation and Bluetooth proximity. We then ran site-restricted searches of IEEE Xplore, the ACM Digital Library and Google Patents with the queries ``multipoint Bluetooth headset audio source switching between smartphones'', ``cross-device media playback handoff headphones mobile phones'', ``automatically transfer media playback position between two mobile devices sharing a bluetooth headset'' and ``Bluetooth headset connection switching between multiple source devices based on audio activity'', and read vendor documentation. These searches went through a web search engine rather than the databases' own interfaces, and Scopus was not searched, so the absence claim remains provisional.}\shortonly{\textbf{Closest adjacent work.} Khotunov et al.~\cite{bluetoothaggregation2025} mix concurrent audio streams through an ESP32 Bluetooth scatternet aggregator; Segue coordinates exclusive session handoff between ordinary Android phones without an intermediary or stream mixing.}
+\shortonly{\textbf{Closest adjacent work.} Khotunov et al.~\cite{bluetoothaggregation2025} mix concurrent audio streams through an ESP32 Bluetooth scatternet aggregator; Segue coordinates exclusive session handoff between ordinary Android phones without an intermediary or stream mixing.}
 \shortonly{\textbf{Search method and limits.} Web, IEEE Xplore, ACM DL and Google Patents searches (November 2026; queries in the supplementary material) did not cover Scopus, so the absence claim is provisional.}\ifelevenversion{\textbf{Search method and limits.} In November 2026 we searched general and research-paper indexes, then ran site-restricted searches of IEEE Xplore, the ACM Digital Library and Google Patents with four fixed queries, and read vendor documentation; the queries are listed in the supplementary material. Searches went through a web search engine, and Scopus was not searched, so the absence claim is provisional.}\fi
 
-\fullonly{\begin{table*}[t]
-\caption{Surveyed Work and Its Limits for Exclusive Playback Handoff}
-\label{tab:survey}
-\centering
-\footnotesize
-\begin{tabularx}{\textwidth}{@{}L{2.2cm}L{3.4cm}YY@{}}
-\toprule
-\textbf{Theme} & \textbf{Work} & \textbf{Finding} & \textbf{Limit for this problem} \\
-\midrule
-Continuity protocols & Stute et al.~\cite{stute2021} & Tracking, DoS and MitM attacks on Apple Handoff, Universal Clipboard and Wi-Fi Password Sharing & Vendor protocol tied to one cloud account; user-initiated; no playback arbitration \\
- & Martin et al.~\cite{martin2019} & Continuity BLE messages leak device and behavioural data; predictable sequence numbers defeat address randomisation & Privacy analysis only \\
- & Heinze et al.~\cite{heinze2020} & MagicPairing lets a peripheral paired once be used with all of a user's Apple devices; fuzzing found implementation flaws & Requires vendor control of the peripheral and ecosystem \\
-\midrule
-Vendor audio switching & Apple~\cite{applesw}, Samsung~\cite{samsungsw}, Google~\cite{googlesw,fastpair} & Supported headsets follow the device on which the user starts audio or takes a call; Google's switching uses context (a call switches, a notification does not) & One vendor account and supported headsets; the user starts playback on the second device; behaviour under faults not documented \\
-\midrule
-Local transport & Antonioli et al.~\cite{antonioli2019} & Security analysis of Nearby Connections (Play Services 12.8.74); connection-manipulation and range-extension attacks & Proposes no countermeasures \\
- & Yair and Cohen~\cite{quickshell2024} & Ten vulnerabilities in Google's Quick Share, including a forced Wi-Fi connection & Not peer reviewed; file-transfer app \\
-\midrule
-Bluetooth link security & \cite{bias2020,bluffs2023,blurtooth2020,happymitm2021,stealtooth2025} & Impersonation, broken session secrecy, cross-transport key abuse, missing key-change warnings, silent key overwrite & The link under an application cannot be assumed authenticated \\
- & Gasteiger et al.~\cite{bison2023} & Attack on broadcast isochronous streams exploiting plaintext synchronisation metadata & Broadcast audio, not multipoint \\
-\midrule
-Session migration and patents & Shacham et al.~\cite{shacham2007,rfc5631} & SIP-based transfer of multimedia sessions between nearby devices & Needs SIP endpoints and control of the stream \\
- & Flux~\cite{flux2015} & Migrates unmodified Android apps between devices using record and replay & Requires its Android-based system on both devices \\
- & Nextbit Baton~\cite{baton2014} & Synchronised app state through the cloud so that an open app could be passed to another linked Android device & Required its CyanogenMod-based system build; user-initiated \\
- & Deep Shot~\cite{deepshot2011} & Moves application state between devices via a camera-captured URI & User-initiated; apps must expose state \\
- & Brudy et al.~\cite{brudy2019} & Taxonomy of 510 cross-device interaction papers & Survey; no protocol \\
- & Patents~\cite{arora2015,zhang2006,trip2018} & Halting playback and resuming it at the same position on a media device; handing session state with a resume frame to another device; telling a headset to drop one connection and join another device & Mechanisms for transfer; the descriptions examined do not address loss, skew or crashes \\
-\midrule
-Exclusive ownership & Gray and Cheriton~\cite{gray1989} & Leases: time-limited rights that handle host and communication failures using physical clocks & Client--server caching; basis of our lease \\
- & Chubby~\cite{chubby2006} & Lock service; sequencers carrying a lock generation number let servers reject stale holders & Needs a replicated service \\
- & Raft~\cite{raft2014} & Consensus with majority quorums & Two phones have no majority under partition \\
-\midrule
-Media sync. & \cite{montagud2012,rfc7272} & Synchronised playout at several receivers & Handoff needs mutual exclusion, not synchrony \\
-\midrule
-Proximity & Faragher and Harle~\cite{faragher2015} & BLE fingerprinting; RSSI is highly susceptible to fast fading & Needs beacon infrastructure \\
- & Leith and Farrell~\cite{leith2020} & On a bus, reported attenuation need not increase with distance; detection rate depended only weakly on distance & Signal strength alone cannot trigger handoff \\
-\bottomrule
-\end{tabularx}
-\end{table*}}
 
-\longonly{\textbf{Bluetooth audio aggregation.} Khotunov et al.~\cite{bluetoothaggregation2025} describe an ESP32-based Bluetooth scatternet that buffers, aligns and mixes concurrent source streams into one output. This is relevant multi-source Bluetooth audio work, but it does not coordinate exclusive playback ownership or migrate one playback session between ordinary Android phones; it relies on a dedicated intermediary and mixes streams rather than selecting one phone as the sole source.}
+
+\fullonly{\textbf{Bluetooth audio aggregation.} Khotunov et al.~\cite{bluetoothaggregation2025} describe an ESP32-based Bluetooth scatternet that buffers, aligns and mixes concurrent source streams into one output. This is relevant multi-source Bluetooth audio work, but it does not coordinate exclusive playback ownership or migrate one playback session between ordinary Android phones; it relies on a dedicated intermediary and mixes streams rather than selecting one phone as the sole source.}
+
 
 Three observations follow. Work on continuity protocols and on Nearby Connections analyses existing protocols rather than designing safer ones. Vendor features and migration systems assume they own the account, the headset firmware, the application or the stream, which a coordinator of a commercial music app does not. Bluetooth stream aggregation combines sources rather than transferring exclusive ownership. Ownership mechanisms assume servers or quorums that two phones lack, which leaves leases as the applicable tool.
 
