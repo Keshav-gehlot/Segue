@@ -53,6 +53,7 @@ interface UiActions {
     fun setSpotifyClientId(id: String)
     fun startPairing()
     fun confirmPairing(match: Boolean)
+    fun scanPairingCode()
     fun cancelPairing()
     fun dismissPairing()
     fun unpair(peerId: Int)
