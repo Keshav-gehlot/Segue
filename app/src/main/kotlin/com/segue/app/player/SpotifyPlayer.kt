@@ -38,14 +38,18 @@ class SpotifyPlayer(
     pauseTimeoutMs: Long,
     private val log: (String) -> Unit,
     /** Connection, status text or track changed. */
-    private val onViewChanged: () -> Unit
+    private val onViewChanged: () -> Unit,
+    private val onProgressChanged: () -> Unit = {}
 ) {
     data class View(
         val connected: Boolean,
         val status: String,
         val title: String?,
         val artist: String?,
-        val needsClientId: Boolean
+        val needsClientId: Boolean,
+        val uri: String? = null,
+        val positionMs: Long = 0L,
+        val durationMs: Long = 0L
     )
 
     private val app = context.applicationContext
@@ -69,6 +73,15 @@ class SpotifyPlayer(
     private var status = "Not connected"
     @Volatile private var vConnected = false
     @Volatile private var vView = View(false, "Not connected", null, null, false)
+
+    /** Refreshes the app UI clock without rebroadcasting a protocol STATUS frame every tick. */
+    private val progressTicker = object : Runnable {
+        override fun run() {
+            if (released || remote?.isConnected != true) return
+            publish(progressOnly = true)
+            main.postDelayed(this, PROGRESS_REFRESH_MS)
+        }
+    }
 
     private val link = object : SpotifyApp {
         override val connected: Boolean get() = remote?.isConnected == true
@@ -112,6 +125,9 @@ class SpotifyPlayer(
     fun ready(): Boolean = vConnected
 
     fun view(): View = vView
+
+    fun skipNext() = controller.skipNext()
+    fun skipPrevious() = controller.skipPrevious()
 
     /** [showApproval] may open Spotify's approval screen; pass true only from a tap in Segue's UI. */
     fun connect(showApproval: Boolean) {
@@ -171,6 +187,8 @@ class SpotifyPlayer(
             .setEventCallback { v -> log("volume ${v.mVolume} controllable=${v.mControllable}") }
         setStatus("Connected")
         controller.onConnectionChanged()
+        main.removeCallbacks(progressTicker)
+        main.post(progressTicker)
     }
 
     private fun disconnected(error: Throwable) {
@@ -179,6 +197,7 @@ class SpotifyPlayer(
         stateSub = null
         connecting = false
         vConnected = false
+        main.removeCallbacks(progressTicker)
         log("not connected: ${error.javaClass.simpleName}: ${error.message}")
         setStatus(when (error) {
             is CouldNotFindSpotifyApp -> "Spotify is not installed on this device"
@@ -213,14 +232,25 @@ class SpotifyPlayer(
 
     private fun convert(s: PlayerState): SpotifyState {
         val t = s.track
-        return SpotifyState(t?.uri, t?.name, t?.artist?.name, s.isPaused, s.playbackPosition, s.playbackSpeed)
+        return SpotifyState(
+            t?.uri, t?.name, t?.artist?.name, s.isPaused,
+            s.playbackPosition, s.playbackSpeed, t?.duration ?: 0L
+        )
     }
 
     private fun setStatus(text: String) { status = text; publish() }
 
-    private fun publish() {
-        val v = View(remote?.isConnected == true, status, controller.title, controller.artist, clientId().isBlank())
-        if (v != vView) { vView = v; onViewChanged() }
+    private fun publish(progressOnly: Boolean = false) {
+        val snapshot = controller.snapshot()
+        val v = View(
+            remote?.isConnected == true, status, controller.title, controller.artist,
+            clientId().isBlank(), snapshot.contentId.takeIf { it.isNotBlank() },
+            controller.positionMs(), controller.durationMs()
+        )
+        if (v != vView) {
+            vView = v
+            if (progressOnly) onProgressChanged() else onViewChanged()
+        }
     }
 
     private fun onMain(block: () -> Unit) {
@@ -233,5 +263,6 @@ class SpotifyPlayer(
         /** Lets the SDK control playback; the scope the approval screen asks for. */
         const val SCOPE = "app-remote-control"
         private const val CONNECT_TIMEOUT_MS = 20_000L
+        private const val PROGRESS_REFRESH_MS = 1_000L
     }
 }
