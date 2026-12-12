@@ -30,8 +30,12 @@ object LogExport {
                 while (entries.hasMoreElements()) {
                     val entry = entries.nextElement()
                     require(!entry.isDirectory) { "unexpected directory entry: ${entry.name}" }
-                    archive.getInputStream(entry).use {
-                        it.copyTo(OutputStream.nullOutputStream())
+                    archive.getInputStream(entry).use { input ->
+                        val buffer = ByteArray(8192)
+                        while (true) {
+                            val bytesRead = input.read(buffer)
+                            if (bytesRead < 0) break
+                        }
                     }
                     validated++
                 }
