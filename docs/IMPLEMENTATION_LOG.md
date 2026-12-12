@@ -1,0 +1,47 @@
+# Segue implementation log
+
+## 2026-12-12 — hardening branch
+
+Branch: `work/segue-hardening-2026-12-12`  
+Base revision: `a8e10a2679956d669899b0bb5a283943b366ef09`
+
+### Implemented
+
+1. **Safer production policy default.** `EngineConfig` now defaults to `Rollback.SAFE_PAUSE`. The platform-independent `CoordinatorConfig` default and the explicit simulation variants are unchanged, so the paper's rollback-vs-safe-pause comparisons retain their original definitions. The trade-off is intentional: when the target coordinator is unavailable and the target player may still be running, the source remains silent rather than risking dual playback.
+2. **QR-assisted SAS pairing.** The existing six-digit short authentication string can now be displayed as a QR and scanned using Google Code Scanner. The QR is only `segue-sas-v1:<six-digit-SAS>`; it contains no identity key, commitment, nonce or session key. The original commit/reveal, manual code comparison and authenticated transport-token-bound handshake remain the trust mechanism. Manual comparison is still available.
+3. **Buds Air 8 sound-quality choice.** When the firmware reports both LHDC and Spatial Audio support, the Earbuds tab offers Standard, LHDC or Spatial Audio. It disables the opposite mode before enabling the requested one, then refreshes the firmware-reported feature state. The UI reminds the operator to keep the setting fixed across experiments.
+4. **Staged log export.** ZIP creation now happens in a temporary file. Every entry is read before any archive bytes are copied to the caller's stream, which forces CRC validation and catches archive-construction errors. The engine tests check that every log is present and that a duplicate-entry failure leaves the destination stream empty. A generic Storage Access Framework destination can still fail during the final copy; an arbitrary provider stream cannot be atomically replaced by this API.
+5. **Device labels.** Added an engine regression assertion that the peer label is carried through the pairing/enrolment exchange and appears on the other device.
+6. **Research claim wording.** Removed the unsupported “first coordinator” wording from the candidate novelty claim. The full-text review of the outstanding 2025 Bluetooth aggregation paper remains open.
+
+### Regression checks added
+
+- Core self-test: valid six-digit SAS QR payload round-trip; malformed prefix and non-decimal payload rejected.
+- Engine self-test: production `EngineConfig` defaults to `SAFE_PAUSE`.
+- Engine self-test: enrolled device labels are exchanged and surfaced.
+- Engine self-test: duplicate archive entry fails before any bytes reach the destination stream.
+- Existing CI workflow remains the full gate for protocol tests, engine tests, reproducible simulation, paper-table checks and Android APK build.
+
+### Validation status
+
+The branch changes have been committed. **CI for this branch has not yet been verified in this log.** Do not merge or publish an APK from this branch until the workflow is green and any failures are resolved.
+
+Not yet validated on physical devices:
+- Google Code Scanner runtime on the target Android phones.
+- LHDC/Spatial selection against the real Buds Air 8 firmware.
+- ZIP export through real Android document providers.
+- Playback handoff, timing, acoustic overlap, position error, battery use or the `0x06` earbuds device-list notification.
+
+### Still blocked or not honestly automatable here
+
+- Physical-device handoff campaign and genuine microphone/engine logs; all paper device-measurement placeholders remain placeholders until data exists.
+- Freeze the experiment pre-registration (date and commit) before analysing new device data.
+- SRMIST ethics approval before involving anyone other than the author, plus committee/supervisor confirmation.
+- Author list, affiliations, funding, COI, complete AI-tool disclosure, legal confirmation and supervisor response.
+- Independent reference/novelty audit and full-text reading of the outstanding related-work paper.
+- Formal verification of the handoff protocol and handshake. Existing tests and a draft safety argument are not a formal proof.
+- HTTPS Spotify redirect requires a domain under the author's control and matching Spotify developer-dashboard registration.
+- Decoding the earbuds' `0x06` device-list event as playback-source ground truth requires a genuine capture while playback moves between devices.
+- Tagged release and archival DOI require maintainer/account actions.
+
+These items remain open in `AUTOPILOT.md`, `paper/SUBMISSION_CHECKLIST.md`, `paper/EXPERIMENT_PLAN.md` and `TESTING.md`. No physical measurement, ethical approval, external review or formal proof is claimed by this implementation log.
