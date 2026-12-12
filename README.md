@@ -28,6 +28,7 @@ scripts/  analyze_handoffs.py (device logs), measure_audio.py (microphone record
 paper/    LaTeX source (IEEEtran), PDF, revision notes; history/ has the pre-review version
 tools/compile-check/  offline type-check of the app code (used before CI existed); tools/ci/ helps CI report errors
 TESTING.md  device test plan (vivo X80, iQOO 7, OnePlus Pad 3, realme Buds Air 8)
+docs/IMPLEMENTATION_LOG.md  dated implementation record, checks and remaining blockers
 ```
 
 ## What has been verified, and how
@@ -35,9 +36,9 @@ TESTING.md  device test plan (vivo X80, iQOO 7, OnePlus Pad 3, realme Buds Air 8
 | Part | Status |
 |---|---|
 | `:core` | Self-tests pass (20 checks). Since the simulation was first reported: state export/import, `allowHandoffHere()`, and one fix found by the automated campaign (a target that crashed after stopping but before starting resumed a stale position instead of the transferred snapshot). The simulation was re-run with the fix: 24 of 120 rows moved by one or two attempts; pooled dual playback and the paper's tables are unchanged. `results/` holds the re-run. |
-| `:engine` | 90 end-to-end checks pass, with simulated phones on a virtual clock running the real handshake, AES-GCM channel, coordinator and file persistence (`./gradlew :engine:selfTest`). They include a full *Quick check* campaign run against ground truth, the log export, reconnection with Nearby-like discovery (one report per session, one-sided discovery), and the Spotify controller against a model of Spotify Connect (one account and two accounts). |
+| `:engine` | End-to-end checks cover simulated pairing, labelled peers, handoff, pull, ownership, fault injection, persistence, Spotify models and reconnection. The production `EngineConfig` now defaults to `SAFE_PAUSE`; research harnesses continue to select rollback policies explicitly. Log export is staged and ZIP-validated before bytes are copied to the caller. |
 | Android app (`:app`, including the Compose UI and the Nearby Connections binding) | **Builds.** GitHub Actions compiles it against the real libraries and produces a debug APK on every push (first green build: 16 Nov 2026). |
-| Earbuds tab (`:buds`, realme Buds control from RealBuds) | **Builds** in CI (first green build: 12 Dec 2026, Segue 0.6.0). Not yet run against the earbuds from Segue. The protocol behaviour comes from RealBuds' notes and one RealBuds log from our Buds Air 8; see `buds/README.md`. |
+| Earbuds tab (`:buds`, realme Buds control from RealBuds) | **Builds** in CI. The UI now offers Standard / LHDC / Spatial audio as mutually exclusive choices when both features are reported. Still not physically validated from Segue; see `buds/README.md`. |
 | Automated device tests | The in-app campaign (Lab tab) and log export are built and pass in simulation; see `TESTING.md`. |
 | Spotify | The adapter is built and its logic passes against a model of how Spotify behaves. **It has not yet run against the real Spotify app.** |
 | Running on devices | Installed and paired on the test devices. **No measurements yet**; `TESTING.md` is the plan. |
@@ -61,7 +62,8 @@ adb -s <phoneB> install app/build/outputs/apk/debug/app-debug.apk
 It is a debug build signed with a throwaway key, so install the same file on every device.
 
 The same workflow runs the protocol and engine tests and re-runs the paper's simulation, failing
-if the output differs from `results/handoff_sim.csv` by a single byte.
+if the output differs from `results/handoff_sim.csv` by a single byte. The production engine configuration
+now defaults to `SAFE_PAUSE`; research variants remain explicitly configured.
 
 ## Reproducing the paper's results
 
@@ -118,7 +120,7 @@ To rebuild only the TMC paper, run `cd paper && pdflatex segue_tmc.tex` (twice);
 ## First run
 
 1. **Start it.** Open Segue on both phones and grant *Nearby devices*. Notifications are optional, and location is asked for only on Android 12.
-2. **Pair.** On both phones open **Devices** and tap **Add**. Each shows a 6-digit code; tap **They match** on both. The pairing is commit-then-reveal, so an attacker can't choose the code. Nothing is saved until both phones have confirmed and the authenticated handshake has run.
+2. **Pair.** On both phones open **Devices** and tap **Add**. Each shows a 6-digit code and a QR representation of the same SAS. Compare the digits or scan the other phone's Segue QR, then confirm on both. The QR carries no keys or extra trust material: commit-then-reveal and the authenticated handshake are unchanged. Nothing is saved until both phones have confirmed and the handshake succeeds.
 3. **Play.** Connect the earbuds to both phones (multipoint) and tap **Play test track** on phone A.
 4. **Move playback.** You have three options:
    - **Send to phone B** on phone A (push).
