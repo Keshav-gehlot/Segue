@@ -5,7 +5,8 @@
 - [x] 1. Add Ethical Considerations, Acknowledgments (AI-use + COI) and threats to validity (all four) to paper/segue_tmc.tex; keep 12 / 10 / 8 page counts.
 - [ ] 2. Replace the \KG biography placeholder and check the compsoc front matter (keywords, index terms, bios) against paper/IEEE_AUTHOR_GUIDELINES.md.
 - [x] 3. Data and code availability: one-command reproduction script and a README table mapping every figure/table to the script that makes it; pin dependency versions. (Done 12 Dec 2026: `scripts/reproduce.sh`, README map, `scripts/requirements.txt`, `scripts/paper_tables.py --check` in CI.)
-- [ ] 4. Model the coordinator rules (R1–R7) in TLA+ or a small explicit-state checker for two devices, matching the paper's "model checking is future work" limitation.
+- [x] 4a. Added and wired `SafePauseModelCheck` into `:core:selfTest`: exhaustive finite-state exploration of the two-device SAFE_PAUSE handoff abstraction, including dropped/delayed messages and process crash/restart while the external player survives. Its reachable-state invariant checks no dual playback and covers orphaned-target, acknowledged-abort and late-commit paths.
+- [ ] 4b. Full R1–R7 model and implementation correspondence remain open: the checker abstracts player completion and timers, and excludes concurrent user claims, third devices, radio discovery and cryptographic authentication.
 - [ ] 5. Draft the Tamarin/ProVerif model of the SAS enrolment + handshake (paper states formal verification is not yet done).
 - [x] 6. Figures to ≥300 dpi (fig_ablation.png) via the plotting script. (Done 12 Dec 2026 with task 3.)
 - [ ] 7. BLOCKED: needs Keshav – real phones and earbuds, and SRMIST ethics approval if anyone else takes part — device campaign (Section "Device Evaluation"); replaces the TBM placeholders.
