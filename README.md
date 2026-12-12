@@ -35,7 +35,7 @@ docs/IMPLEMENTATION_LOG.md  dated implementation record, checks and remaining bl
 
 | Part | Status |
 |---|---|
-| `:core` | Self-tests pass (20 checks). Since the simulation was first reported: state export/import, `allowHandoffHere()`, and one fix found by the automated campaign (a target that crashed after stopping but before starting resumed a stale position instead of the transferred snapshot). The simulation was re-run with the fix: 24 of 120 rows moved by one or two attempts; pooled dual playback and the paper's tables are unchanged. `results/` holds the re-run. |
+| `:core` | Protocol self-tests include SAS QR validation and an explicit-state exploration of the two-device SAFE_PAUSE abstraction. The exploration covers delayed/lost message transitions, coordinator crashes and restarts while external players persist; it is not a full R1–R7 proof. Since the simulation was first reported: state export/import, `allowHandoffHere()`, and one fix found by the automated campaign (a target that crashed after stopping but before starting resumed a stale position instead of the transferred snapshot). The simulation was re-run with the fix: 24 of 120 rows moved by one or two attempts; pooled dual playback and the paper's tables are unchanged. `results/` holds the re-run. |
 | `:engine` | End-to-end checks cover simulated pairing, labelled peers, handoff, pull, ownership, fault injection, persistence, Spotify models and reconnection. The production `EngineConfig` now defaults to `SAFE_PAUSE`; research harnesses continue to select rollback policies explicitly. Log export is staged and ZIP-validated before bytes are copied to the caller. |
 | Android app (`:app`, including the Compose UI and the Nearby Connections binding) | **Builds.** GitHub Actions compiles it against the real libraries and produces a debug APK on every push (first green build: 16 Nov 2026). |
 | Earbuds tab (`:buds`, realme Buds control from RealBuds) | **Builds** in CI. The UI now offers Standard / LHDC / Spatial audio as mutually exclusive choices when both features are reported. Still not physically validated from Segue; see `buds/README.md`. |
@@ -74,7 +74,7 @@ not the Android SDK. One command rebuilds and checks everything that does not ne
 scripts/reproduce.sh        # JDK 17+, Python 3, pdflatex, pdfinfo; SKIP_PAPER=1 skips the LaTeX builds
 ```
 
-It runs the 20 protocol self-tests, the handoff simulation (5 variants x 24 settings x 50,000 trials,
+It runs the core protocol self-tests and SAFE_PAUSE model exploration, the handoff simulation (5 variants x 24 settings x 50,000 trials,
 about 1 min on 2 cores) and the security tests, compares their output with `results/`, checks every
 number in the paper's simulation and security tables against those files
 (`scripts/paper_tables.py --check`), redraws the figures at 300 dpi and builds the four PDFs.
@@ -94,7 +94,7 @@ Python packages are pinned in `scripts/requirements.txt`. CI runs the same check
 To run the steps one at a time:
 
 ```
-./gradlew :core:selfTest                      # 20 protocol checks
+./gradlew :core:selfTest                      # protocol checks + SAFE_PAUSE state exploration
 ./gradlew :core:experiments                   # writes core/build/results/handoff_sim.csv
 cmp core/build/results/handoff_sim.csv results/handoff_sim.csv   # should be identical (fixed seeds)
 ./gradlew :core:securityExperiments           # writes core/build/results/security.csv
