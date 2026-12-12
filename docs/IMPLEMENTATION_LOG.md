@@ -47,10 +47,13 @@ Pull request: [#1](https://github.com/Keshav-gehlot/Segue/pull/1), draft and not
 
 ### Validation status
 
-- **Build workflow passed:** [run 48975187776](https://github.com/Keshav-gehlot/Segue/actions/runs/48975187776), code-bearing commit `24c3f770760dc0752bfa3c003f95ec24cbe3af24`. Protocol and engine tests (including automatic route-loss and same-account Spotify model tests), deterministic simulation reproduction, security experiments, paper-table checks, Android `:app:assembleDebug` and artifact upload all succeeded. Release publishing was correctly skipped for a pull-request event.
-- **Formal workflow passed:** [run 48975886194](https://github.com/Keshav-gehlot/Segue/actions/runs/48975886194), after the paper and documentation updates. Tamarin 1.12.0 installed and all six declared lemmas passed, including the one-pinned-key-per-identity restriction.
-- The Build workflow on commit `c3cf34b` passed the protocol/engine tests and simulation reproduction before entering the security/table step; the later build run including the SAF cache staging and `File` import must be checked to completion. A 12 Dec run before the `File` import failed at dependency resolution with Maven Central HTTP 429, not a source-code diagnostic.
-- A fresh workflow is triggered for each branch update. Verify the latest-head Build and Formal results before merging.
+The following three latest-head CI runs all passed on branch head `aeab2e0ee014e6d30e5d26ff41e6462dc8c6b54a`:
+
+- **Build passed:** [run 48978295930](https://github.com/Keshav-gehlot/Segue/actions/runs/48978295930). Protocol and engine tests (including automatic route-loss and same-account Spotify session-continuity model tests), simulation reproduction, security experiments, paper-table checks, Android `:app:assembleDebug` and APK artifact upload all succeeded. Release publishing was correctly skipped because this was a pull-request event.
+- **Formal verification passed:** [run 48978295966](https://github.com/Keshav-gehlot/Segue/actions/runs/48978295966). Tamarin Prover 1.12.0 verified the five all-traces handshake properties, the honest exists-trace lemma and the pinned-key uniqueness restriction.
+- **Paper build passed:** [run 48978295929](https://github.com/Keshav-gehlot/Segue/actions/runs/48978295929). The automated citation/reference check and all four PDF builds passed. Exact lengths: master 11/12 pages, TMC submission 11/11, condensed 8/8, supplement 3/4. No page limit was relaxed; the full literature survey/search detail is in the supplement.
+- **Paper static check:** 43 citation keys, 43 bibliography entries, no missing citation keys, no unused bibliography entries, no unresolved cross-references and no duplicate bibliography keys. The only repeated labels are `sec:impl` and `sec:hw`, intentionally defined once in mutually exclusive long/short variants.
+- The implementation/code-bearing work has passed Build CI. Later commits on this branch are documentation, testing instructions, paper and legal-note revisions; the above runs are the gate evidence for the exact tested head.
 - PR #1 remains a draft and is not merged into `main`.
 
 ### Not physically validated
