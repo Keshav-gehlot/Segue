@@ -4,7 +4,7 @@
 
 ## Static paper consistency checks
 
-The current `paper/segue_tmc.tex` and `paper/segue_refs.tex` were scanned for citation/reference consistency:
+The automated `scripts/check_paper_refs.py` now runs in `.github/workflows/paper.yml` before TeX compilation. It checks both the main paper and supplement against the shared bibliography. Its latest completed static-check step passed with:
 
 | Check | Result |
 |---|---:|
@@ -13,9 +13,10 @@ The current `paper/segue_tmc.tex` and `paper/segue_refs.tex` were scanned for ci
 | Citation keys missing from bibliography | 0 |
 | Bibliography items unused by the paper | 0 |
 | Duplicate bibliography keys | 0 |
-| Label definitions | 27 |
+| Label definitions across main paper and supplement | 25 unique |
 | Cross-reference uses | 62 |
 | Cross-references without a label | 0 |
+| Intentional label reuse | `sec:impl`, `sec:hw` (mutually exclusive `longonly` / `shortonly` versions) |
 | Literal `[CITATION NEEDED]` markers | 0 |
 
 This check compares keys and labels in the local LaTeX sources. It does **not** verify that each reference's authors, title, venue, pages, DOI or retraction status match the publisher's record.
@@ -36,7 +37,8 @@ The measurement and draft-note markers are concentrated in the real-device evalu
 - Build workflow run [48976386580](https://github.com/Keshav-gehlot/Segue/actions/runs/48976386580) passed the protocol/engine tests, simulation reproduction, security experiments, paper table checks, Android APK build and artifact upload on commit `e57f345`.
 - Tamarin workflow runs verified the SG2 three-message handshake model with five all-traces properties plus an honest exists-trace, including the pinned-key uniqueness restriction. See `formal/README.md`.
 - Route-loss handoff and same-account Spotify session-continuity model tests are included in the engine test suite. These are model tests, not device or Spotify-service observations.
-- The paper-build workflow was added to compile and page-check all four PDFs. The first attempt exposed and led to correction of an extra brace in the condensed acknowledgment. The latest paper-build run must still pass before the updated PDF page counts are certified.
+- Paper CI run [48977734464](https://github.com/Keshav-gehlot/Segue/actions/runs/48977734464) passed all four builds and page limits: master 11/12, TMC submission 11/11, condensed 8/8, supplement 3/4. The run exposed an extra brace in the condensed acknowledgment, which was corrected before this successful build.
+- The latest-head citation/reference consistency check ran successfully before the new build and found 43 citation keys / 43 bibliography entries, with no missing citations or cross-references. The check intentionally allows only the two mutually exclusive full/short section label pairs described above.
 
 ## Adversarial findings and limitations
 
