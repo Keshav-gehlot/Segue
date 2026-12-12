@@ -28,6 +28,7 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import android.widget.Toast
+import android.provider.DocumentsContract
 import com.segue.core.Phase
 import com.segue.engine.Campaign
 import com.segue.engine.EngineState
@@ -99,11 +100,24 @@ class MainActivity : ComponentActivity() {
         if (uri != null && s != null) {
             ui = ui.copy(notice = "Exporting…")
             Thread {
+                val temp = File.createTempFile("segue-export-", ".zip", cacheDir)
                 val msg = try {
-                    val n = contentResolver.openOutputStream(uri)?.use { s.exportLogs(it) }
-                    if (n != null) "Saved $n log file(s) in one ZIP" else "Could not open the chosen file"
-                } catch (e: IOException) {
-                    "Export failed: ${e.message}"
+                    // Construct and CRC-validate the complete ZIP locally before touching the SAF
+                    // destination. The provider may still fail during the final copy.
+                    val n = java.io.FileOutputStream(temp).use { s.exportLogs(it) }
+                    val destination = contentResolver.openOutputStream(uri, "wt")
+                        ?: throw IOException("Could not open the chosen file")
+                    destination.use { out ->
+                        temp.inputStream().use { input -> input.copyTo(out, 64 * 1024) }
+                    }
+                    "Saved $n log file(s) in one ZIP"
+                } catch (e: Exception) {
+                    val removed = runCatching { DocumentsContract.deleteDocument(contentResolver, uri) }
+                        .getOrDefault(false)
+                    "Export failed: ${e.message}" +
+                        if (removed) " (partial destination removed)" else " (the provider may have left a partial file)"
+                } finally {
+                    temp.delete()
                 }
                 runOnUiThread { ui = ui.copy(notice = msg) }
             }.start()
