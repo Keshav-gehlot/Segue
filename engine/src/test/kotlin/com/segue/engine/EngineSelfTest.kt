@@ -241,10 +241,17 @@ class Phone(val air: Air, val sched: VirtualScheduler, val name: String, var clo
 }
 
 /** A phone whose player is the Spotify controller, wired as in the app's service. */
-private fun spotifyPhone(air: Air, sched: VirtualScheduler, name: String, offset: Long, account: SpotifyAccount): Pair<Phone, FakeSpotify> {
+private fun spotifyPhone(
+    air: Air,
+    sched: VirtualScheduler,
+    name: String,
+    offset: Long,
+    account: SpotifyAccount,
+    rollback: Rollback = Rollback.RESUME_AFTER_LEASE
+): Pair<Phone, FakeSpotify> {
     val p = Phone(air, sched, name, offset)
     val app = FakeSpotify(account, sched, name)
-    val cfg = SpotifyController.coordinatorConfig(com.segue.core.Rollback.RESUME_AFTER_LEASE)
+    val cfg = SpotifyController.coordinatorConfig(rollback)
     val ctl = SpotifyController(app, OffsetScheduler(sched, offset), SpotifyController.listenerFor { p.engine },
         cfg.startBudgetMs - 100, cfg.pauseBudgetMs - 200) { p.sink.event(0, 0, 0, "spotify", it) }
     app.controller = ctl
@@ -827,6 +834,31 @@ fun main(args: Array<String>) {
             "overlap=${overlapSince(A.player, B.player, t0, sched.now)}ms")
     }
 
+    // ---------------------------------------------------------------- automatic Spotify Connect handoff after route loss
+    run {
+        val sched = VirtualScheduler(); val air = Air(sched); air.startScanning()
+        val account = SpotifyAccount(sched)
+        val (A, sourceSpotify) = spotifyPhone(air, sched, "Phone A", 0, account, Rollback.SAFE_PAUSE)
+        val (B, targetSpotify) = spotifyPhone(air, sched, "Phone B", 7_777, account, Rollback.SAFE_PAUSE)
+        A.boot(); B.boot(); sched.runFor(100)
+        expect("automatic Spotify route-loss handoff: pairing works", pair(sched, A, B))
+        sourceSpotify.userPlay("spotify:track:continuous-instance"); sched.runFor(10_000)
+        val originalUri = account.uri
+        val t0 = sched.now
+        A.route = false
+        A.engine.onRouteChanged()
+        sched.runFor(18_000)
+        expect("automatic Spotify route-loss handoff: same active Spotify session continues on B",
+            !sourceSpotify.audible && targetSpotify.audible && account.uri == originalUri &&
+                B.engine.debugOwner()?.first == B.id,
+            "A=${sourceSpotify.audible} B=${targetSpotify.audible} uri=${account.uri} owner=${B.engine.debugOwner()}")
+        expect("automatic Spotify route-loss handoff: same-account transfer does not restart the track by URI",
+            targetSpotify.commands.none { it.second == "play" },
+            "target commands=${targetSpotify.commands}")
+        expect("automatic Spotify route-loss handoff: source and target audio intervals do not overlap",
+            overlapOf(sourceSpotify, targetSpotify, sched.now) == 0L,
+            "overlap=${overlapOf(sourceSpotify, targetSpotify, sched.now)}ms from t=$t0")
+    }
     // ---------------------------------------------------------------- Spotify skip controls and track duration model
     run {
         val sched = VirtualScheduler(); val air = Air(sched); air.startScanning()
