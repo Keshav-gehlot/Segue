@@ -146,7 +146,18 @@ class MainActivity : ComponentActivity() {
         UiExtras(
             routeDescription = s.route.describe(),
             earbudsReady = s.route.isReady(),
-            spotify = s.spotify?.view()?.let { v -> SpotifyUi(v.connected, v.status, v.title, v.artist, v.needsClientId) },
+            spotify = s.spotify?.view()?.let { v ->
+                SpotifyUi(
+                    connected = v.connected,
+                    status = v.status,
+                    title = v.title,
+                    artist = v.artist,
+                    needsClientId = v.needsClientId,
+                    trackUri = v.uri,
+                    positionMs = v.positionMs,
+                    durationMs = v.durationMs
+                )
+            },
             transportError = s.transport.lastError,
             foregroundError = s.foregroundError,
             logPath = s.eventLog?.file?.absolutePath
@@ -168,6 +179,8 @@ class MainActivity : ComponentActivity() {
         }
         override fun play() { service?.engine?.play() }
         override fun pause() { service?.engine?.pause() }
+        override fun skipPrevious() { service?.skipPrevious() }
+        override fun skipNext() { service?.skipNext() }
         override fun handoff(peerId: Int) { service?.engine?.handoffTo(peerId) }
         override fun pull() { service?.engine?.pullHere() }
         override fun useSpotify(on: Boolean) {
