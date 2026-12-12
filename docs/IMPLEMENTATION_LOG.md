@@ -26,7 +26,11 @@ Base revision: `a8e10a2679956d669899b0bb5a283943b366ef09`
 
 ### Validation status
 
-The branch changes have been committed. **CI for this branch has not yet been verified in this log.** Do not merge or publish an APK from this branch until the workflow is green and any failures are resolved.
+- **GitHub Actions passed:** run [48971672749](https://github.com/Keshav-gehlot/Segue/actions/runs/48971672749), commit `146409e2961b146d4c8bca36e5bcc0b6ce0afd61`. Protocol/engine tests (including the new state exploration), deterministic simulation reproduction, security experiments, paper-table checks, Android `:app:assembleDebug`, and artifact upload all succeeded. Release publishing was skipped because the event was a pull request.
+- This green commit contains all application, core and engine code changes. Later commits on the branch only update the paper's unpairing limitation and the PR/validation documentation; the latest-head workflow should still be checked before merge.
+- The PR remains a draft and is not merged into `main`.
+
+Not physically validated on devices:
 
 Not yet validated on physical devices:
 - Google Code Scanner runtime on the target Android phones.
