@@ -126,7 +126,7 @@ lemma initiator_authentication:
    key nor the derived session identifier is known to the network attacker. */
 lemma session_key_secrecy:
   "All I R cb ni nr th ki2r kr2i sid #i.
-     InitiatorAccepts(I, R, cb, ni, nr, th, ki2r, sid) @ i
+     InitiatorAccepts(I, R, cb, ni, nr, th, ki2r, kr2i, sid) @ i
      ==>
        (not (Ex #j. K(ki2r) @ j))
        & (not (Ex #j. K(kr2i) @ j))
