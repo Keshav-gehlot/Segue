@@ -181,7 +181,8 @@ These are implementation choices the paper's implementation section should menti
 ## Known limitations
 
 - **Players.** The built-in test track and Spotify (Premium, through Spotify's App Remote SDK; see `TESTING.md`). With Spotify, only the current track and position move when the devices use different accounts; with one account Spotify moves its whole session. Segue cannot tell Spotify's audio from another app's: if a second app plays media on a device while Spotify is playing elsewhere on the same account, Segue may take that as Spotify starting there.
-- **Automatic handoff trigger.** Segue now reacts to an Android media-route loss, not to phone-to-phone link loss alone. If Nearby itself disconnects first, the remaining device will not start from stale state; this avoids an unsafe blind takeover. Android/earbud firmware must report the route transition for the trigger to fire. See `docs/AUTOMATIC_HANDOFF.md`.
+- **Automatic handoff trigger.** Segue reacts to an Android media-route loss, not to phone-to-phone link loss alone. If Nearby itself disconnects first, the remaining device will not start from stale state; this avoids an unsafe blind takeover. Android/earbud firmware must report the route transition for the trigger to fire. See `docs/AUTOMATIC_HANDOFF.md`.
+- **Membership revocation.** Removing a peer is local-only until the multi-device revocation and offline recovery protocol is implemented. The safety requirements and proposed protocol are in `docs/GROUP_REVOCATION_DESIGN.md`; do not treat a local removal as a group-wide revocation.
 - **Battery.** Nearby advertising and discovery run whenever Segue is on.
 - **Restart after process death.** Android's background-start limits may stop the foreground service from coming back on its own. Reopening the app restarts it.
 - **Radios.** From late 2026, Nearby Connections no longer turns Bluetooth or Wi-Fi on by itself (Google, July 2026). The app warns when Bluetooth is off.
