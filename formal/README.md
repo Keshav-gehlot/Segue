@@ -23,6 +23,9 @@ The CI workflow `.github/workflows/formal.yml` installs the pinned versions and 
 
 The model checks:
 
+The model also constrains each principal to one pinned long-term identity key
+(`IdentityKeyUniqueness`), matching the app's enrolment semantics.
+
 - responder authentication and transcript/channel-binding agreement;
 - initiator authentication at the responder;
 - secrecy of the two directional keys and the session identifier;
