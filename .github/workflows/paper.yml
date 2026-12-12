@@ -38,20 +38,24 @@ jobs:
           run_tex -jobname=segue_tmc-short '\def\SHORT{}\input{segue_tmc}'
           run_tex segue_supplement.tex
 
+          failed=0
           check_pdf() {
             local stem="$1"
             local max_pages="$2"
             local pages
             pages="$(pdfinfo "$stem.pdf" | awk '/^Pages:/{print $2}')"
             echo "$stem.pdf: $pages pages (limit $max_pages)"
-            test -n "$pages"
-            test "$pages" -le "$max_pages"
+            if [[ -z "$pages" || "$pages" -gt "$max_pages" ]]; then
+              echo "Page limit exceeded or page count unavailable for $stem" >&2
+              failed=1
+            fi
             if grep -Eq 'There were undefined|Reference .* undefined|Citation .* undefined' "$stem.log"; then
               echo "Undefined references in $stem" >&2
-              exit 1
+              failed=1
             fi
           }
           check_pdf segue_tmc 12
           check_pdf segue_tmc-11 11
           check_pdf segue_tmc-short 8
           check_pdf segue_supplement 4
+          exit "$failed"
