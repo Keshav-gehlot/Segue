@@ -14,7 +14,8 @@
 - [ ] 10. BLOCKED: needs Keshav – independent audit report (novelty matrix, publisher-level reference check, specialist protocol review) — novelty and reference checklist items.
 - [ ] 11. BLOCKED: needs Keshav – author list, legal confirmation and supervisor reply — submission checklist.
 - [x] 12. App: browser-based Spotify auth fallback — no code needed. The bundled Spotify Auth 2.1.0 `LoginActivity` (opened by `MainActivity.openSpotifyApproval`) tries the Spotify app, then falls back to its own `BrowserAuthHandler` (Custom Tabs). Checked in the AAR bytecode on 10 Dec 2026; device check added to TESTING.md §4b.
-- [ ] 18. NOVELTY.md states the claim as "Segue is the first coordinator …". Reword it as a candidate claim within the searches' reach (no "first"), and skim the 2025 Bluetooth aggregation paper listed under the 12 Dec searches.
+- [x] 18a. Removed the unsupported "first" phrasing in `paper/NOVELTY.md` and described the claim as a candidate; this does not establish priority.
+- [ ] 18b. Read the full text of the 2025 Bluetooth aggregation paper listed under the 12 Dec searches and complete the novelty audit.
 - [x] 13. App: `Background.kt` already reads `Settings.Global.DEVICE_NAME` (fallback manufacturer + model); pairing and peer list use the enrolled label. Added an engine regression assertion that both peers receive the other's device label.
 - [x] 14. App: QR display and Google Code Scanner input added for the existing six-digit SAS. QR carries only `segue-sas-v1:<SAS>`; commit/reveal and authenticated key-binding handshake are unchanged. Core self-tests cover valid and malformed QR payloads; physical scanner validation remains open.
 - [x] 15a. Log export is staged to a temporary archive and every entry is read to validate CRCs before destination output; engine tests verify all entries and that duplicate-entry archive construction failure writes zero destination bytes.
