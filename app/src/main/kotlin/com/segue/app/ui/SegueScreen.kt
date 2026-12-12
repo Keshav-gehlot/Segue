@@ -38,6 +38,11 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import com.segue.core.Enrolment
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -798,8 +803,10 @@ private fun PairingDialog(view: PairingView, act: UiActions) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     CodeBoxes(view.sas)
-                    Text("Check that the other device shows exactly this code. It keeps a nearby stranger from pairing instead.",
+                    SasQrCode(view.sas)
+                    Text("Compare the digits, or scan the other device's Segue QR. The QR contains only this same code.",
                         style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                    OutlinedButton(onClick = act::scanPairingCode) { Text("Scan other device's QR") }
                 }
             },
             confirmButton = { Button(onClick = { act.confirmPairing(true) }) { Text("They match") } },
@@ -812,7 +819,8 @@ private fun PairingDialog(view: PairingView, act: UiActions) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     CodeBoxes(view.sas)
-                    Text("Tap They match on the other device too.", textAlign = TextAlign.Center)
+                    SasQrCode(view.sas)
+                    Text("The other device can scan this QR or compare the digits manually.", textAlign = TextAlign.Center)
                 }
             },
             confirmButton = { TextButton(onClick = act::cancelPairing) { Text("Cancel") } }
@@ -831,6 +839,25 @@ private fun PairingDialog(view: PairingView, act: UiActions) {
             text = { Text(view.reason) },
             confirmButton = { Button(onClick = act::dismissPairing) { Text("OK") } }
         )
+    }
+}
+
+@Composable
+private fun SasQrCode(sas: String) {
+    val image = remember(sas) {
+        runCatching {
+            val size = 240
+            val matrix = QRCodeWriter().encode(Enrolment.sasQrPayload(sas), BarcodeFormat.QR_CODE, size, size)
+            val pixels = IntArray(size * size) { index ->
+                if (matrix[index % size, index / size]) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+            }
+            android.graphics.Bitmap.createBitmap(
+                pixels, size, size, android.graphics.Bitmap.Config.ARGB_8888
+            ).asImageBitmap()
+        }.getOrNull()
+    }
+    image?.let {
+        Image(bitmap = it, contentDescription = "Segue pairing code QR", modifier = Modifier.size(168.dp))
     }
 }
 
