@@ -114,7 +114,7 @@ class CsvEventSink(private val out: Writer) : EventSink {
 }
 
 data class EngineConfig(
-    val coordinator: CoordinatorConfig = CoordinatorConfig(),
+    val coordinator: CoordinatorConfig = CoordinatorConfig(rollback = Rollback.SAFE_PAUSE),
     /** Shown to the other phone at pairing, e.g. Build.MODEL. */
     val label: String = "phone",
     val handshakeTimeoutMs: Long = 10_000,
