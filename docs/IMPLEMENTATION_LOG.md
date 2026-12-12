@@ -13,6 +13,7 @@ Base revision: `a8e10a2679956d669899b0bb5a283943b366ef09`
 4. **Staged log export.** ZIP creation now happens in a temporary file. Every entry is read before any archive bytes are copied to the caller's stream, which forces CRC validation and catches archive-construction errors. The engine tests check that every log is present and that a duplicate-entry failure leaves the destination stream empty. A generic Storage Access Framework destination can still fail during the final copy; an arbitrary provider stream cannot be atomically replaced by this API.
 5. **Device labels.** Added an engine regression assertion that the peer label is carried through the pairing/enrolment exchange and appears on the other device.
 6. **Research claim wording.** Removed the unsupported “first coordinator” wording from the candidate novelty claim. The full-text review of the outstanding 2025 Bluetooth aggregation paper remains open.
+7. **Removal semantics.** The Devices dialog now explains that `unpair()` is local to the current phone. A group-wide revocation/key-rotation protocol, including offline-member recovery, is still an open security task and is tracked as AUTOPILOT item 21.
 
 ### Regression checks added
 
