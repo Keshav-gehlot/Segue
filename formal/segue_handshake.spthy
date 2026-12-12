@@ -1,0 +1,152 @@
+theory Segue_Authenticated_Handshake
+
+begin
+
+/*
+  Segue SG2 three-message authenticated ECDH handshake.
+
+  Concrete correspondence:
+    M1: idI | ephI | nonceI
+    M2: idR | ephR | nonceR | SigR("resp" | transcript)
+    M3: SigI("init" | transcript)
+
+  transcript = H("SG2-hs" | idI | idR | ephI | ephR | nonceI | nonceR |
+                 H(local Nearby channel-binding token))
+
+  Both sides derive ECDH and HKDF keys from the ephemeral shared secret,
+  the two nonces, and the transcript. The model abstracts HKDF as domain-
+  separated hashes; it abstracts AES-GCM as a consumer of the derived keys.
+
+  Transport assumption: each direct Nearby connection supplies both local
+  endpoints with the same fresh, link-specific binding token. The token is
+  not sent as a protocol message and cannot be copied from one connection
+  context into another. Separate/replayed connections get distinct tokens.
+  This models the app's use of the raw Nearby authentication token as a
+  channel-binding input; it does not prove Nearby's implementation.
+
+  This model covers handshake authentication and key secrecy only. It does
+  not model pairing SAS UI, X.509/AndroidKeyStore, group-key distribution,
+  replay-window details of SecureChannel, player control, or Android lifecycle.
+*/
+
+builtins: diffie-hellman, hashing, signing
+
+functions: hkdf_master/4, hkdf_expand/3
+
+/* Register public identity keys; private keys remain in persistent facts. */
+rule Register_Identity:
+  [ Fr(~sk) ]
+  --[ IdentityRegistered($A, pk(~sk)) ]->
+  [ !Ltk($A, ~sk), !Pk($A, pk(~sk)), Out(pk(~sk)) ]
+
+/*
+  Abstract the transport callback. A single fresh cb is delivered only to
+  the two local handshake roles. Multiple links have independent cb values.
+*/
+rule Create_Bound_Connection:
+  [ !Ltk($I, ~skI), !Pk($I, pkI),
+    !Ltk($R, ~skR), !Pk($R, pkR),
+    Fr(~cb) ]
+  --[ BoundConnection($I, $R, ~cb) ]->
+  [ IConn($I, $R, ~cb), RConn($R, $I, ~cb) ]
+
+/* M1: idI | ephI | nonceI */
+rule Initiator_M1:
+  let gx = 'g' ^ ~x
+  in
+  [ IConn(I, R, cb),
+    !Ltk(I, skI), !Pk(R, pkR),
+    Fr(~x), Fr(~ni) ]
+  --[ InitiatorStarts(I, R, cb, ~ni, gx) ]->
+  [ I1(I, R, skI, ~x, ~ni, gx, cb),
+    Out(<I, gx, ~ni>) ]
+
+/* M2: idR | ephR | nonceR | SigR("resp" | transcript) */
+rule Responder_M2:
+  let gy = 'g' ^ ~y
+      th = h(<'SG2-hs', I, R, gx, gy, ni, ~nr, h(cb)>)
+      master = hkdf_master(gx ^ ~y, ni, ~nr, th)
+      ki2r = hkdf_expand(master, 'i2r', th)
+      kr2i = hkdf_expand(master, 'r2i', th)
+      sid = hkdf_expand(master, 'sid', th)
+      sigR = sign(<'resp', th>, skR)
+  in
+  [ RConn(R, I, cb),
+    !Ltk(R, skR), !Pk(I, pkI),
+    In(<I, gx, ni>),
+    Fr(~y), Fr(~nr) ]
+  --[ ResponderResponds(R, I, cb, ni, ~nr, th, ki2r, kr2i, sid) ]->
+  [ R2(R, I, cb, ni, ~nr, th, ki2r, kr2i, sid, pkI),
+    Out(<R, gy, ~nr, sigR>) ]
+
+/* Verify the responder signature, derive the same keys, then send M3. */
+rule Initiator_M3:
+  let th = h(< 'SG2-hs', I, R, gx, gy, ni, nr, h(cb)>)
+      master = hkdf_master(gy ^ x, ni, nr, th)
+      ki2r = hkdf_expand(master, 'i2r', th)
+      kr2i = hkdf_expand(master, 'r2i', th)
+      sid = hkdf_expand(master, 'sid', th)
+  in
+  [ I1(I, R, skI, x, ni, gx, cb),
+    !Pk(R, pkR),
+    In(<R, gy, nr, sigR>) ]
+  --[ Eq(verify(sigR, <'resp', th>, pkR), true),
+      InitiatorAccepts(I, R, cb, ni, nr, th, ki2r, kr2i, sid) ]->
+  [ Out(sign(<'init', th>, skI)) ]
+
+/* Responder only accepts the session after M3 verifies under idI's pinned key. */
+rule Responder_Accept_M3:
+  [ R2(R, I, cb, ni, nr, th, ki2r, kr2i, sid, pkI),
+    In(sigI) ]
+  --[ Eq(verify(sigI, <'init', th>, pkI), true),
+      ResponderAccepts(R, I, cb, ni, nr, th, ki2r, kr2i, sid) ]->
+  []
+
+/* Equality checks attached to signature-verification events must be real equalities. */
+restriction Equality:
+  "All x y #i. Eq(x, y) @ i ==> x = y"
+
+/* The initiator only accepts a response created by the intended responder,
+   on the same transport binding and with the same nonce-bound transcript. */
+lemma responder_authentication_and_binding:
+  "All I R cb ni nr th ki2r kr2i sid #i.
+     InitiatorAccepts(I, R, cb, ni, nr, th, ki2r, kr2i, sid) @ i
+     ==>
+     (Ex #j.
+        ResponderResponds(R, I, cb, ni, nr, th, ki2r, kr2i, sid) @ j
+        & #j < #i)"
+
+/* A responder only accepts after the intended initiator created M3. */
+lemma initiator_authentication:
+  "All R I cb ni nr th ki2r kr2i sid #i.
+     ResponderAccepts(R, I, cb, ni, nr, th, ki2r, kr2i, sid) @ i
+     ==>
+     (Ex #j.
+        InitiatorAccepts(I, R, cb, ni, nr, th, ki2r, kr2i, sid) @ j
+        & #j < #i)"
+
+/* Ephemeral ECDH plus fresh nonces and transcript-bound derivation keep both
+   directional keys and the session identifier unknown to the network attacker. */
+lemma session_key_secrecy:
+  "All I R cb ni nr th ki2r kr2i sid #i.
+     InitiatorAccepts(I, R, cb, ni, nr, th, ki2r, kr2i, sid) @ i
+     ==>
+       (not (Ex #j. K(ki2r) @ j))
+       & (not (Ex #j. K(kr2i) @ j))
+       & (not (Ex #j. K(sid) @ j))"
+
+/* A distinct connection binding cannot be substituted into the signed transcript. */
+lemma accepted_binding_has_matching_responder:
+  "All I R cb ni nr th ki2r kr2i sid #i.
+     InitiatorAccepts(I, R, cb, ni, nr, th, ki2r, kr2i, sid) @ i
+     ==>
+     (Ex #j. ResponderResponds(R, I, cb, ni, nr, th, ki2r, kr2i, sid) @ j)"
+
+/* Fresh initiator nonces prevent a response from being associated with two starts. */
+lemma initiator_nonce_uniqueness:
+  "All I R cb ni #i #j.
+     InitiatorStarts(I, R, cb, ni, _) @ i
+     & InitiatorStarts(I, R, cb, ni, _) @ j
+     ==> #i = #j"
+
+end
