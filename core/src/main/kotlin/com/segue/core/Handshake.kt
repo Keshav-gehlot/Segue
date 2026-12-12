@@ -88,6 +88,22 @@ object Enrolment {
         val v = (ByteBuffer.wrap(h, 0, 8).long ushr 1) % 1_000_000L
         return "%06d".format(v)
     }
+
+    private const val SAS_QR_PREFIX = "segue-sas-v1:"
+
+    /** QR carries only the same short authentication string already compared by both users. */
+    fun sasQrPayload(sas: String): String {
+        require(sas.length == 6 && sas.all { it in '0'..'9' }) { "SAS must be six decimal digits" }
+        return SAS_QR_PREFIX + sas
+    }
+
+    /** Returns null for a non-Segue or malformed QR payload. */
+    fun parseSasQrPayload(payload: String): String? {
+        if (!payload.startsWith(SAS_QR_PREFIX)) return null
+        return payload.removePrefix(SAS_QR_PREFIX).takeIf { code ->
+            code.length == 6 && code.all { it in '0'..'9' }
+        }
+    }
 }
 
 /**
