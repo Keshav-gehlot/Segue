@@ -20,7 +20,8 @@ core/     protocol: HandoffCoordinator, handshake, SecureChannel, codecs (pure K
 engine/   links, SAS pairing, write-ahead persistence, ownership sync, test campaign, log export (pure Kotlin)
 buds/     realme Buds control protocol from RealBuds (GPL-3.0; see buds/README.md)
 app/      Android: foreground service, Nearby Connections, audio-route check, Spotify binding,
-          AudioTrack reference player, Keystore identity, Compose UI, fault injection
+          AudioTrack reference player, Keystore identity, Compose UI (Listen, Devices, Earbuds, Lab tabs),
+          fault injection
 results/  outputs of the simulation and security runs reported in the paper, and figures
 scripts/  analyze_handoffs.py (device logs), measure_audio.py (microphone recordings),
           make_figures.py (paper figures from results/)
@@ -36,6 +37,7 @@ TESTING.md  device test plan (vivo X80, iQOO 7, OnePlus Pad 3, realme Buds Air 8
 | `:core` | Self-tests pass (20 checks). Since the simulation was first reported: state export/import, `allowHandoffHere()`, and one fix found by the automated campaign (a target that crashed after stopping but before starting resumed a stale position instead of the transferred snapshot). The simulation was re-run with the fix: 24 of 120 rows moved by one or two attempts; pooled dual playback and the paper's tables are unchanged. `results/` holds the re-run. |
 | `:engine` | 90 end-to-end checks pass, with simulated phones on a virtual clock running the real handshake, AES-GCM channel, coordinator and file persistence (`./gradlew :engine:selfTest`). They include a full *Quick check* campaign run against ground truth, the log export, reconnection with Nearby-like discovery (one report per session, one-sided discovery), and the Spotify controller against a model of Spotify Connect (one account and two accounts). |
 | Android app (`:app`, including the Compose UI and the Nearby Connections binding) | **Builds.** GitHub Actions compiles it against the real libraries and produces a debug APK on every push (first green build: 16 Nov 2026). |
+| Earbuds tab (`:buds`, realme Buds control from RealBuds) | **Builds** in CI (first green build: 12 Dec 2026, Segue 0.6.0). Not yet run against the earbuds from Segue. The protocol behaviour comes from RealBuds' notes and one RealBuds log from our Buds Air 8; see `buds/README.md`. |
 | Automated device tests | The in-app campaign (Lab tab) and log export are built and pass in simulation; see `TESTING.md`. |
 | Spotify | The adapter is built and its logic passes against a model of how Spotify behaves. **It has not yet run against the real Spotify app.** |
 | Running on devices | Installed and paired on the test devices. **No measurements yet**; `TESTING.md` is the plan. |

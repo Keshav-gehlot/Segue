@@ -16,6 +16,23 @@ affect handoff measurements (auto play/pause, game mode).
 
 Nothing else was changed. RealBuds' UI, adaptive-ANC code and app resources were not copied.
 
+## Observed on our Buds Air 8 (RealBuds log, 12 Dec 2026)
+
+From one log exported by the RealBuds app on the test earbuds. Device addresses in that log are not
+recorded here.
+
+- **LHDC (feature 24) and Spatial audio (feature 27) cannot be on together.** The earbuds accept either
+  write (status 0) and then report the other one off, four times in a row. This is the firmware's rule;
+  no app can keep both on.
+- **Notification subtype 0x06 lists the devices the earbuds know**: per device a 6-byte address, three
+  status bytes, a length and a NUL-terminated name. RealBuds does not decode it. In the log the middle
+  byte changed from 00 to 02 and the last from 00 to 01 for the phone in use, which suggests
+  "connected" and "playing". **Not confirmed**: it needs a log taken while playback moves between two
+  devices (AUTOPILOT task 20).
+- JSON diagnostics (subtype F4) include Bluetooth link-drop records per bud (`bt_acl`, `btad` with an
+  HCI reason code; one drop had reason 8, connection timeout).
+- The first SPP connection attempt can fail with a socket read error; a retry succeeded.
+
 ## Licence consequences
 
 Because the Segue Android app (`app/`) links this module, the app is distributed under GPL-3.0 as a
