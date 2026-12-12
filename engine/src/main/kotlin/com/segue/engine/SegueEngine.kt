@@ -341,10 +341,12 @@ class SegueEngine(
         val target = peerStatus.entries
             .asSequence()
             .filter { (id, st) ->
+                val lastSeen = peerStatusAt[id]
                 id in peerLinks &&
                     st.routeReady &&
                     !st.playing &&
-                    (sched.nowMs() - (peerStatusAt[id] ?: Long.MIN_VALUE)) <= freshnessMs
+                    lastSeen != null &&
+                    sched.nowMs() - lastSeen <= freshnessMs
             }
             .map { it.key }
             .sorted()
