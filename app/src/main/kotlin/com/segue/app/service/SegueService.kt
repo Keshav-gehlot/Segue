@@ -136,7 +136,9 @@ class SegueService : Service(), EngineListener {
             config = config.copy(coordinator = c)
             val p = SpotifyPlayer(this, clientId = { spotifyClientId }, listener = SpotifyController.listenerFor { engine },
                 startTimeoutMs = c.startBudgetMs - 100, pauseTimeoutMs = c.pauseBudgetMs - 200,
-                log = { engine.note("spotify", it) }, onViewChanged = { engine.onPlayerChanged() })
+                log = { engine.note("spotify", it) },
+                onViewChanged = { engine.onPlayerChanged() },
+                onProgressChanged = { publishUiSnapshot() })
             spotify = p
             player = p.port
             // No media session of our own here: it would compete with Spotify's for the earbuds' buttons.
@@ -166,6 +168,15 @@ class SegueService : Service(), EngineListener {
         startEngine()
         spotify?.connect(false)
     }
+
+    /** Push a progress-only refresh to the bound UI; do not send a radio STATUS frame. */
+    private fun publishUiSnapshot() {
+        val state = lastState ?: return
+        main.post { for (listener in uiListeners) listener(state) }
+    }
+
+    fun skipNext() { spotify?.skipNext() }
+    fun skipPrevious() { spotify?.skipPrevious() }
 
     /** Create an engine from the stored state and start it. Main thread. */
     private fun startEngine() {
