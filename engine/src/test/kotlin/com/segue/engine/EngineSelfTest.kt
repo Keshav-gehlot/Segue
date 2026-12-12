@@ -293,6 +293,7 @@ private fun overlapMs(x: FakePlayer, y: FakePlayer, end: Long): Long {
 
 fun main(args: Array<String>) {
     val outDir = File(args.getOrElse(0) { "build/engine-test" }).apply { mkdirs() }
+    expect("production EngineConfig defaults to SAFE_PAUSE", EngineConfig().coordinator.rollback == Rollback.SAFE_PAUSE)
 
     // ---------------------------------------------------------------- 1. pairing + handoff + pull + claim
     run {
@@ -319,6 +320,8 @@ fun main(args: Array<String>) {
             A.engine.debugMembers().singleOrNull()?.publicKey?.contentEquals(B.identity.publicBytes) == true &&
                 B.engine.debugMembers().singleOrNull()?.publicKey?.contentEquals(A.identity.publicBytes) == true)
         expect("pairing: both hold the same group key", A.engine.debugGroupKey()?.contentEquals(B.engine.debugGroupKey()) == true)
+        expect("pairing: device labels are carried through enrolment",
+            A.last?.peers?.singleOrNull()?.label == "Phone B" && B.last?.peers?.singleOrNull()?.label == "Phone A")
         expect("pairing: the pairing link becomes the authenticated peer link",
             A.engine.debugConnected() == setOf(B.id) && B.engine.debugConnected() == setOf(A.id))
         expect("advertising: rotating names differ per phone and carry no stable id",
@@ -664,6 +667,12 @@ fun main(args: Array<String>) {
         }
         expect("log export: ZIP holds device info and every log file intact",
             n == 2 && names == listOf("device.txt", "logs/segue-1.csv", "logs/segue-2.csv") && body.contains("3,start"))
+        val collision = File(dir, "collision.csv").apply { writeText("csv") }
+        val failedArchive = java.io.ByteArrayOutputStream()
+        val failed = runCatching {
+            LogExport.zip(failedArchive, listOf(collision), mapOf("logs/collision.csv" to "duplicate"))
+        }.isFailure
+        expect("log export: failed archive construction writes no partial ZIP", failed && failedArchive.size() == 0)
     }
 
     // ---------------------------------------------------------------- 6b. reconnection with Nearby-like discovery
