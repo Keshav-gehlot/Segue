@@ -135,9 +135,9 @@ lemma session_key_secrecy:
 /* Expresses the same-link requirement directly as a correspondence property. */
 lemma accepted_binding_has_matching_responder:
   "All I R cb ni nr th ki2r kr2i sid #i.
-     InitiatorAccepts(I, R, cb, ni, nr, th, ki2r, sid) @ i
+     InitiatorAccepts(I, R, cb, ni, nr, th, ki2r, kr2i, sid) @ i
      ==>
-     (Ex #j. ResponderResponds(R, I, cb, ni, nr, th, ki2r, sid) @ j)"
+     (Ex #j. ResponderResponds(R, I, cb, ni, nr, th, ki2r, kr2i, sid) @ j)"
 
 /* Fresh initiator nonces cannot be reused in two distinct starts. */
 lemma initiator_nonce_uniqueness:
