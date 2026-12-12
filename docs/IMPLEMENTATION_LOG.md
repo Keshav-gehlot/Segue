@@ -7,47 +7,48 @@ Base revision: `a8e10a2679956d669899b0bb5a283943b366ef09`
 
 ### Implemented
 
-1. **Safer production policy default.** `EngineConfig` now defaults to `Rollback.SAFE_PAUSE`. The platform-independent `CoordinatorConfig` default and the explicit simulation variants are unchanged, so the paper's rollback-vs-safe-pause comparisons retain their original definitions. The trade-off is intentional: when the target coordinator is unavailable and the target player may still be running, the source remains silent rather than risking dual playback.
-2. **QR-assisted SAS pairing.** The existing six-digit short authentication string can now be displayed as a QR and scanned using Google Code Scanner. The QR is only `segue-sas-v1:<six-digit-SAS>`; it contains no identity key, commitment, nonce or session key. The original commit/reveal, manual code comparison and authenticated transport-token-bound handshake remain the trust mechanism. Manual comparison is still available.
-3. **Buds Air 8 sound-quality choice.** When the firmware reports both LHDC and Spatial Audio support, the Earbuds tab offers Standard, LHDC or Spatial Audio. It disables the opposite mode before enabling the requested one, then refreshes the firmware-reported feature state. The UI reminds the operator to keep the setting fixed across experiments.
-4. **Staged log export.** ZIP creation now happens in a temporary file. Every entry is read before any archive bytes are copied to the caller's stream, which forces CRC validation and catches archive-construction errors. The engine tests check that every log is present and that a duplicate-entry failure leaves the destination stream empty. A generic Storage Access Framework destination can still fail during the final copy; an arbitrary provider stream cannot be atomically replaced by this API.
-5. **Device labels.** Added an engine regression assertion that the peer label is carried through the pairing/enrolment exchange and appears on the other device.
-6. **Finite-state SAFE_PAUSE exploration.** Added `core/src/test/kotlin/com/segue/sim/SafePauseModelCheck.kt` and wired it into `:core:selfTest`. It exhaustively explores a finite two-phone abstraction with arbitrary message delay/loss (delivery transitions may remain untaken), coordinator crash/restart with external player state preserved, stop acknowledgement, abort and late commit. It is deliberately not a full R1–R7 model, does not model wall-clock bounds, and does not verify cryptography or Android APIs. The paper's limitations text now states this narrower scope.
-6. **Research claim wording.** Removed the unsupported “first coordinator” wording from the candidate novelty claim. The full-text review of the outstanding 2025 Bluetooth aggregation paper remains open.
-7. **Removal semantics.** The Devices dialog now explains that `unpair()` is local to the current phone. A group-wide revocation/key-rotation protocol, including offline-member recovery, is still an open security task and is tracked as AUTOPILOT item 21.
+1. **Safer production policy default.** `EngineConfig` now defaults to `Rollback.SAFE_PAUSE`. The platform-independent coordinator default and explicit simulation variants are unchanged.
+2. **QR-assisted SAS pairing.** Google Code Scanner scans the existing six-digit SAS. The QR contains only `segue-sas-v1:<six-digit-SAS>`; identity keys, commitments, nonces and session keys are not encoded. Manual comparison and the authenticated transport-token-bound handshake remain available.
+3. **Buds Air 8 sound-quality choice.** When firmware reports both LHDC and Spatial Audio support, the Earbuds tab offers Standard, LHDC or Spatial Audio, disables the opposite mode before enabling the selected one, and refreshes reported state.
+4. **Staged log export.** ZIP creation occurs in a temporary file; every entry is read to validate CRCs before bytes are copied to the caller. Engine tests cover entries and ensure a duplicate-entry archive-construction failure writes no bytes to the destination. A generic SAF stream can still fail during final copy; arbitrary provider streams are not atomically replaceable.
+5. **Device labels.** Engine regression coverage verifies that peer labels are exchanged during enrolment and shown on the other device.
+6. **Finite-state SAFE_PAUSE exploration.** `SafePauseModelCheck` is wired into `:core:selfTest`. It exhaustively explores a finite two-phone abstraction with delayed/lost messages, coordinator crash/restart while external player state persists, abort acknowledgement and late commit. It is not the full R1–R7 model and does not verify cryptography, Android APIs, exact player callbacks or implementation correspondence.
+7. **Removal semantics.** The Devices dialog explains that `unpair()` is local to the current phone. Group-wide revocation/key rotation and offline-member recovery remain unimplemented.
+8. **Research claim wording and adjacent-work comparison.** Unsupported “first” wording was removed. The full text of Khotunov et al. (2025), “Real-Time Audio Stream Aggregation in Bluetooth Personal Networks,” pp. 181–184, was reviewed. It describes an ESP32 scatternet aggregator that mixes concurrent audio streams; it does not describe exclusive handoff between ordinary Android phones. The comparison is recorded in `paper/NOVELTY.md`. This is a scoped comparison, not a systematic novelty review.
 
 ### Regression checks added
 
-- Core self-test: valid six-digit SAS QR payload round-trip; malformed prefix and non-decimal payload rejected.
+- Core self-test: valid SAS QR payload round-trip; malformed prefix and non-decimal payload rejected.
 - Engine self-test: production `EngineConfig` defaults to `SAFE_PAUSE`.
 - Engine self-test: enrolled device labels are exchanged and surfaced.
 - Engine self-test: duplicate archive entry fails before any bytes reach the destination stream.
-- Existing CI workflow remains the full gate for protocol tests, engine tests, reproducible simulation, paper-table checks and Android APK build.
+- CI: protocol and engine tests, finite-state exploration, simulation reproduction, security experiments, paper-table checks, Android APK build and artifact upload.
 
 ### Validation status
 
-- **GitHub Actions passed:** run [48971672749](https://github.com/Keshav-gehlot/Segue/actions/runs/48971672749), commit `146409e2961b146d4c8bca36e5bcc0b6ce0afd61`. Protocol/engine tests (including the new state exploration), deterministic simulation reproduction, security experiments, paper-table checks, Android `:app:assembleDebug`, and artifact upload all succeeded. Release publishing was skipped because the event was a pull request.
-- This green commit contains all application, core and engine code changes. Later commits on the branch only update the paper's unpairing limitation and the PR/validation documentation; the latest-head workflow should still be checked before merge.
-- The PR remains a draft and is not merged into `main`.
+- **GitHub Actions passed:** run [48971672749](https://github.com/Keshav-gehlot/Segue/actions/runs/48971672749), code-bearing commit `146409e2961b146d4c8bca36e5bcc0b6ce0afd61`.
+- **Latest pre-novelty documentation-head CI passed:** run [48971943567](https://github.com/Keshav-gehlot/Segue/actions/runs/48971943567), commit `ca92fedac833fba6fc83487688e7b13019bf96b7`. All tests, simulation, security/table checks, Android APK build and artifact upload succeeded. Release publishing was correctly skipped for a pull-request event.
+- Two later commits update only `paper/NOVELTY.md` and `AUTOPILOT.md`; their new head is `61a0dfd2904e9e005e554dac934d909f7293d146`. A CI result for this exact latest head has not yet been confirmed.
+- PR #1 remains a draft and is not merged into `main`.
 
-Not physically validated on devices:
+### Not physically validated
 
-Not yet validated on physical devices:
 - Google Code Scanner runtime on the target Android phones.
-- LHDC/Spatial selection against the real Buds Air 8 firmware.
+- LHDC/Spatial selection against real Buds Air 8 firmware.
 - ZIP export through real Android document providers.
-- Playback handoff, timing, acoustic overlap, position error, battery use or the `0x06` earbuds device-list notification.
+- Playback handoff, timing, acoustic overlap, position error, battery use or the earbuds' `0x06` device-list notification.
 
 ### Still blocked or not honestly automatable here
 
-- Physical-device handoff campaign and genuine microphone/engine logs; all paper device-measurement placeholders remain placeholders until data exists.
+- Physical-device handoff campaign and genuine microphone/engine logs; device-measurement placeholders remain placeholders until data exists.
 - Freeze the experiment pre-registration (date and commit) before analysing new device data.
 - SRMIST ethics approval before involving anyone other than the author, plus committee/supervisor confirmation.
 - Author list, affiliations, funding, COI, complete AI-tool disclosure, legal confirmation and supervisor response.
-- Independent reference/novelty audit and full-text reading of the outstanding related-work paper.
-- Formal verification of the handoff protocol and handshake. Existing tests and a draft safety argument are not a formal proof.
+- Independent publisher/reference audit and specialist protocol review. The scoped 2025 aggregation-paper comparison does not replace these.
+- Full R1–R7 model and formal verification of the handshake. Existing tests and the finite-state abstraction are not a formal proof.
 - HTTPS Spotify redirect requires a domain under the author's control and matching Spotify developer-dashboard registration.
 - Decoding the earbuds' `0x06` device-list event as playback-source ground truth requires a genuine capture while playback moves between devices.
+- Group-wide revocation/key rotation, especially safe recovery for offline members, requires a designed and reviewed protocol before implementation.
 - Tagged release and archival DOI require maintainer/account actions.
 
-These items remain open in `AUTOPILOT.md`, `paper/SUBMISSION_CHECKLIST.md`, `paper/EXPERIMENT_PLAN.md` and `TESTING.md`. No physical measurement, ethical approval, external review or formal proof is claimed by this implementation log.
+No physical measurement, ethics approval, external review or formal proof is claimed by this log. See `AUTOPILOT.md`, `paper/SUBMISSION_CHECKLIST.md`, `paper/EXPERIMENT_PLAN.md` and `TESTING.md` for the remaining gates.
