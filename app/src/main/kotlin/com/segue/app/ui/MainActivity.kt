@@ -32,6 +32,7 @@ import android.provider.DocumentsContract
 import com.segue.core.Phase
 import com.segue.engine.Campaign
 import com.segue.engine.EngineState
+import java.io.File
 import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
