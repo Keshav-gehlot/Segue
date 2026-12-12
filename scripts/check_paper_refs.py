@@ -48,7 +48,19 @@ def main() -> int:
 
     missing_cites = sorted(cite_set - bib_set)
     missing_refs = sorted(set(references) - label_set)
-    duplicate_labels = sorted(k for k, n in Counter(labels).items() if n > 1)
+    # These labels are deliberately reused in mutually exclusive \longonly and
+    # \shortonly replacements for the same logical section. Each PDF build
+    # includes exactly one definition.
+    conditional_variant_labels = {"sec:impl", "sec:hw"}
+    duplicate_labels = sorted(
+        k for k, n in Counter(labels).items() if n > 1 and k not in conditional_variant_labels
+    )
+    observed_variant_labels = sorted(
+        k for k, n in Counter(labels).items() if n > 1 and k in conditional_variant_labels
+    )
+    unexpected_variant_labels = sorted(
+        k for k in conditional_variant_labels if Counter(labels)[k] != 2
+    )
     duplicate_bib = sorted(k for k, n in Counter(bib_keys).items() if n > 1)
     unused_bib = sorted(bib_set - cite_set)
 
@@ -58,7 +70,9 @@ def main() -> int:
     print(f"Cross-reference uses: {len(references)}")
     print(f"Missing citations: {len(missing_cites)}")
     print(f"Missing cross-references: {len(missing_refs)}")
-    print(f"Duplicate labels: {len(duplicate_labels)}")
+    print(f"Duplicate labels (excluding intentional variants): {len(duplicate_labels)}")
+    print(f"Intentional conditional-variant labels: {', '.join(observed_variant_labels) or 'none'}")
+    print(f"Unexpected variant-label multiplicities: {len(unexpected_variant_labels)}")
     print(f"Duplicate bibliography keys: {len(duplicate_bib)}")
     print(f"Uncited bibliography entries: {len(unused_bib)}")
 
@@ -66,6 +80,7 @@ def main() -> int:
         "Citation keys missing from bibliography": missing_cites,
         "Cross-references without labels": missing_refs,
         "Duplicate labels": duplicate_labels,
+        "Conditional labels that do not occur exactly twice": unexpected_variant_labels,
         "Duplicate bibliography keys": duplicate_bib,
         "Uncited bibliography entries": unused_bib,
     }
