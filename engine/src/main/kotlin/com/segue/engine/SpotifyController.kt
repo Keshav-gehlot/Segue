@@ -13,7 +13,8 @@ data class SpotifyState(
     val artist: String?,
     val paused: Boolean,
     val positionMs: Long,
-    val speed: Float = 1f
+    val speed: Float = 1f,
+    val durationMs: Long = 0L
 )
 
 /**
@@ -29,6 +30,8 @@ interface SpotifyApp {
     fun resume()
     fun play(uri: String, done: () -> Unit)
     fun seekTo(positionMs: Long)
+    fun skipNext()
+    fun skipPrevious()
     /** Spotify Connect: make this device the one that plays. [done] runs whether or not it worked. */
     fun switchToLocalDevice(done: () -> Unit)
     fun readState(result: (SpotifyState) -> Unit)
@@ -120,6 +123,28 @@ class SpotifyController(
 
     fun positionMs(): Long =
         if (vPaused) vBasePos else vBasePos + ((sched.nowMs() - vBaseAt) * vSpeed).toLong()
+
+    fun durationMs(): Long = st?.durationMs ?: 0L
+
+    /** Skip within the currently active Spotify Connect context. */
+    fun skipNext() = sched.post {
+        if (stopped || !app.connected || st?.uri.isNullOrBlank()) {
+            log("skip next ignored: Spotify is not connected or no track is loaded")
+            return@post
+        }
+        log("skip next")
+        app.skipNext()
+    }
+
+    /** Spotify restarts the current track, or goes to the previous track near the beginning. */
+    fun skipPrevious() = sched.post {
+        if (stopped || !app.connected || st?.uri.isNullOrBlank()) {
+            log("skip previous ignored: Spotify is not connected or no track is loaded")
+            return@post
+        }
+        log("skip previous")
+        app.skipPrevious()
+    }
 
     override fun requestPlay(snapshot: Snapshot?) = sched.post {
         if (stopped) return@post
