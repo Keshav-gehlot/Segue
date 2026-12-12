@@ -151,7 +151,7 @@ lemma executable:
   exists-trace
   "Ex I R cb ni nr th ki2r kr2i sid #i #j.
      InitiatorAccepts(I, R, cb, ni, nr, th, ki2r, kr2i, sid) @ i
-     & ResponderAccepts(R, I, cb, ni, nr, th, ki2r, sid) @ j
+     & ResponderAccepts(R, I, cb, ni, nr, th, ki2r, kr2i, sid) @ j
      & #i < #j"
 
 end
