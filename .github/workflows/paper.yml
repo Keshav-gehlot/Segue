@@ -1,0 +1,55 @@
+name: Paper build and length checks
+
+on:
+  push:
+    branches: [main, "work/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  latex:
+    name: Build all paper variants
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install TeX Live and PDF tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y texlive-latex-extra texlive-fonts-recommended texlive-pictures poppler-utils
+
+      - name: Build master, TMC submission, condensed and supplement PDFs
+        working-directory: paper
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_tex() {
+            pdflatex -interaction=nonstopmode -halt-on-error "$@" >/dev/null
+            pdflatex -interaction=nonstopmode -halt-on-error "$@" >/dev/null
+          }
+          run_tex segue_tmc.tex
+          run_tex -jobname=segue_tmc-11 '\def\ELEVEN{}\input{segue_tmc}'
+          run_tex -jobname=segue_tmc-short '\def\SHORT{}\input{segue_tmc}'
+          run_tex segue_supplement.tex
+
+          check_pdf() {
+            local stem="$1"
+            local max_pages="$2"
+            local pages
+            pages="$(pdfinfo "$stem.pdf" | awk '/^Pages:/{print $2}')"
+            echo "$stem.pdf: $pages pages (limit $max_pages)"
+            test -n "$pages"
+            test "$pages" -le "$max_pages"
+            if grep -Eq 'There were undefined|Reference .* undefined|Citation .* undefined' "$stem.log"; then
+              echo "Undefined references in $stem" >&2
+              exit 1
+            fi
+          }
+          check_pdf segue_tmc 12
+          check_pdf segue_tmc-11 11
+          check_pdf segue_tmc-short 8
+          check_pdf segue_supplement 4
