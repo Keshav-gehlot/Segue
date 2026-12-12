@@ -346,6 +346,7 @@ private fun ListenTab(s: EngineState, extras: UiExtras, act: UiActions) {
 @Composable
 private fun NowPlaying(s: EngineState, extras: UiExtras, act: UiActions) {
     val where = Describe.where(s)
+    val sp = extras.spotify
     val cs = MaterialTheme.colorScheme
     val accent by animateColorAsState(
         when (where) {
