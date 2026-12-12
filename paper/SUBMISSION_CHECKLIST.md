@@ -8,7 +8,7 @@ Status 3 Dec 2026. ✅ done and recorded · ❌ open (task named) · ⏳ waits o
 - ✅ Page counts (12 Dec 2026, rebuilt by `scripts/reproduce.sh`): 12-page master 12; 11-page submission build 10; condensed 8; supplement 3. Limits: submission ≤11 (TMC 12 incl. references and bios), condensed 7–8
 - ✅ Abstract 190 words after the 3 Dec 2026 cut (was 271; TMC 100–200), no maths or citations
 - ❌ Device campaign (real phones and earbuds) — BLOCKED: needs Keshav (and ethics approval if other people take part; draft in docs/ethics/)
-- ❌ Handshake formally verified (paper says it is not yet)
+- ✅ Symbolic SG2 three-message handshake model: Tamarin 1.12.0 CI run `48975187768` verified five all-traces properties plus an honest exists-trace execution. The model assumptions and exclusions are recorded in `formal/README.md`; this does not prove the Android/Nearby implementation or full R1–R7 correspondence.
 - ⏳ 23 placeholders (\tbm/\draftnote) left in segue_tmc.tex
 
 ## Integrity, ethics, legal (ETHICS_AND_INTEGRITY.md, LEGAL_NOTES.md)
@@ -23,7 +23,7 @@ Status 3 Dec 2026. ✅ done and recorded · ❌ open (task named) · ⏳ waits o
 - ❌ Similarity check on the final PDF (SRMIST)
 
 ## Content
-- ❌ Novelty stated against the closest work, read in full — paper/NOVELTY.md; must survive the independent audit (not this team's reading)
+- ⏳ Closest identified adjacent work read in full — Khotunov et al. (2025), stream aggregation vs. exclusive phone handoff, documented in `paper/NOVELTY.md`. The full systematic search, backward/forward citation chase and independent novelty audit remain open.
 - ❌ Every reference verified against its publisher record by the independent audit; no [CITATION NEEDED]; none retracted
 - ❌ Related work complete (backward/forward citation chase done by the audit)
 - ❌ Threat model / assumptions stated precisely and challenged by a specialist reviewer
