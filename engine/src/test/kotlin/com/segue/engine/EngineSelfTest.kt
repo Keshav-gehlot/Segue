@@ -803,6 +803,47 @@ fun main(args: Array<String>) {
         expect("spotify (two accounts): 'play here' on A pauses B's Spotify", sa.audible && !sb.audible && overlapOf(sa, sb, sched.now) < 1_000, "overlap=${overlapOf(sa, sb, sched.now)}")
     }
 
+    // ---------------------------------------------------------------- automatic handoff after a headset route is lost
+    run {
+        val sched = VirtualScheduler(); val air = Air(sched); air.startScanning()
+        val safe = CoordinatorConfig(rollback = Rollback.SAFE_PAUSE)
+        val A = Phone(air, sched, "Phone A", 0)
+        val B = Phone(air, sched, "Phone B", 4_321)
+        A.boot(safe); B.boot(safe); sched.runFor(100)
+        expect("automatic route-loss handoff: pairing works", pair(sched, A, B))
+        sched.runFor(3000)
+        A.engine.play(); sched.runFor(3000)
+        expect("automatic route-loss handoff: source is playing before route loss", A.player.playing && !B.player.playing)
+        val t0 = sched.now
+        A.route = false
+        A.engine.onRouteChanged()
+        sched.runFor(18_000)
+        expect("automatic route-loss handoff: target takes over without a user tap",
+            !A.player.playing && B.player.playing && B.engine.debugOwner()?.first == B.id,
+            "A=${A.player.playing} B=${B.player.playing} owner=${B.engine.debugOwner()} events=" +
+                A.sink.lines.takeLast(20).joinToString(" | "))
+        expect("automatic route-loss handoff: never overlaps the two audio sources",
+            overlapSince(A.player, B.player, t0, sched.now) == 0L,
+            "overlap=${overlapSince(A.player, B.player, t0, sched.now)}ms")
+    }
+
+    // ---------------------------------------------------------------- Spotify skip controls and track duration model
+    run {
+        val sched = VirtualScheduler(); val air = Air(sched); air.startScanning()
+        val account = SpotifyAccount(sched)
+        val (A, spotify) = spotifyPhone(air, sched, "Phone A", 0, account)
+        A.boot(); sched.runFor(100)
+        spotify.userPlay("spotify:track:skip-test"); sched.runFor(3000)
+        spotify.controller.skipNext(); sched.runFor(1500)
+        expect("spotify controls: skip next changes the active track in its context",
+            account.uri == "spotify:track:skip-test:next" && spotify.commands.any { it.second == "skip-next" },
+            "uri=${account.uri} commands=${spotify.commands}")
+        spotify.controller.skipPrevious(); sched.runFor(1500)
+        expect("spotify controls: skip previous is delivered to the active Spotify session",
+            spotify.commands.any { it.second == "skip-previous" })
+        expect("spotify controls: current track duration is available to the UI model",
+            account.state().durationMs == 210_000L)
+    }
     // ---------------------------------------------------------------- 7. codecs reject garbage
     run {
         val rnd = java.util.Random(7)
