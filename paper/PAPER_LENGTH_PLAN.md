@@ -35,7 +35,7 @@
 
 ## Latest reproducible build (12 Dec 2026)
 
-GitHub Actions paper run [48977734464](https://github.com/Keshav-gehlot/Segue/actions/runs/48977734464) passed all four builds and page-limit checks: master 11/12, TMC submission 11/11, condensed 8/8, supplement 3/4. The page checks run in `.github/workflows/paper.yml`; `scripts/check_paper_refs.py` is also run before compilation. A newer head added only the static citation checker and its intentional-variant label exception; its Paper workflow is the final latest-head gate.
+GitHub Actions paper run [48978295929](https://github.com/Keshav-gehlot/Segue/actions/runs/48978295929) passed all four builds and page-limit checks on the integrated head: master 11/12, TMC submission 11/11, condensed 8/8, supplement 3/4. The page checks run in `.github/workflows/paper.yml`; `scripts/check_paper_refs.py` runs before compilation and passed with 43 citation keys, 43 bibliography entries, no missing citations or refs, no unreferenced bibliography entries and only the two intentional long/short label variants.
 
 ## Builds (decided by Keshav, 4 Dec 2026)
 | Build | Command | Pages | Use |
