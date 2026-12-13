@@ -3,9 +3,9 @@
 - Target venue: IEEE Transactions on Mobile Computing (Q1; rolling, no fixed deadline; IEEE Computer Society journal template; 12 pages incl. references and bios; single-anonymized, do not anonymise)
 - Readiness: draft
 - [x] 1. Add Ethical Considerations, Acknowledgments (AI-use + COI) and threats to validity (all four) to paper/segue_tmc.tex; keep 12 / 10 / 8 page counts.
-- [ ] 2. Replace the \KG biography placeholder and check the compsoc front matter (keywords, index terms, bios) against paper/IEEE_AUTHOR_GUIDELINES.md.
+- [ ] 2. BLOCKED: needs Keshav – the biography is a \KG{biography.} field only Keshav can write (sprint rule: never fill [Keshav: …] fields); keywords and index terms can be checked once the bio exists — Replace the \KG biography placeholder and check the compsoc front matter (keywords, index terms, bios) against paper/IEEE_AUTHOR_GUIDELINES.md.
 - [x] 3. Data and code availability: one-command reproduction script and a README table mapping every figure/table to the script that makes it; pin dependency versions. (Done 12 Dec 2026: `scripts/reproduce.sh`, README map, `scripts/requirements.txt`, `scripts/paper_tables.py --check` in CI.)
-- [ ] 4. Model the coordinator rules (R1–R7) in TLA+ or a small explicit-state checker for two devices, matching the paper's "model checking is future work" limitation.
+- [x] 4. Model the coordinator rules (R1–R7) in TLA+ or a small explicit-state checker for two devices, matching the paper's "model checking is future work" limitation. (Done 14 Dec 2026: `./gradlew :core:modelCheck`, bounded explicit-state check of the real coordinator code; in CI, reproduce.sh, README and the paper.)
 - [ ] 5. Draft the Tamarin/ProVerif model of the SAS enrolment + handshake (paper states formal verification is not yet done).
 - [x] 6. Figures to ≥300 dpi (fig_ablation.png) via the plotting script. (Done 12 Dec 2026 with task 3.)
 - [ ] 7. BLOCKED: needs Keshav – real phones and earbuds, and SRMIST ethics approval if anyone else takes part — device campaign (Section "Device Evaluation"); replaces the TBM placeholders.

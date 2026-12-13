@@ -54,7 +54,7 @@ The pre-review version is kept as `autoplay.v1-before-review.tex` / `.pdf` (writ
 2. **Repository URL.** The artifact statement is still a placeholder.
 3. **First real build.** The Compose UI and Gradle build have not been compiled (no access to Google Maven in the build sandbox).
 4. **Length.** The paper is now 10 pages, up from 8. Check the target venue's limit; Table I and the security details are the easiest places to trim.
-5. **Formal verification.** Model checking the protocol (e.g. TLA+) would strengthen the safety argument; listed as future work.
+5. **Formal verification.** Model checking the protocol (e.g. TLA+) would strengthen the safety argument; listed as future work. *14 Dec 2026:* a bounded explicit-state check of the real coordinator code for two phones now runs in CI (`core/src/test/kotlin/com/segue/sim/ModelCheck.kt`); the paper describes it and keeps the safety argument labelled informal.
 
 ## Rename (16 Nov 2026)
 

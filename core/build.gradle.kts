@@ -39,3 +39,11 @@ val securityExperiments by tasks.registering(JavaExec::class) {
 }
 
 tasks.named("check") { dependsOn(selfTest) }
+
+val modelCheck by tasks.registering(JavaExec::class) {
+    group = "verification"
+    description = "Bounded explicit-state model check of the coordinator rules for two phones."
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("com.segue.sim.ModelCheckKt")
+    maxHeapSize = "3g"
+}

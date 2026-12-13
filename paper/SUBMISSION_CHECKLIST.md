@@ -5,10 +5,11 @@ Status 3 Dec 2026. ✅ done and recorded · ❌ open (task named) · ⏳ waits o
 ## Venue and format
 - ✅ Target venue: IEEE Transactions on Mobile Computing (alt. IEEE IoT Journal)
 - ✅ IEEE Computer Society journal template (compsoc)
-- ✅ Page counts (12 Dec 2026, rebuilt by `scripts/reproduce.sh`): 12-page master 12; 11-page submission build 10; condensed 8; supplement 3. Limits: submission ≤11 (TMC 12 incl. references and bios), condensed 7–8
+- ✅ Page counts (14 Dec 2026, after the bounded model-check paragraph; all four builds rebuilt, no undefined references): 12-page master 12; 11-page submission build 11 (was 10; the 10-page build was full, so the compact model-check paragraph moved the reference tail and the bio placeholder onto page 11); condensed 8; supplement 3. Limits: submission ≤11 (TMC 12 incl. references and bios), condensed 7–8
 - ✅ Abstract 190 words after the 3 Dec 2026 cut (was 271; TMC 100–200), no maths or citations
 - ❌ Device campaign (real phones and earbuds) — BLOCKED: needs Keshav (and ethics approval if other people take part; draft in docs/ethics/)
 - ❌ Handshake formally verified (paper says it is not yet)
+- ✅ Coordinator rules R1–R6 model-checked for two phones within stated bounds (14 Dec 2026, `./gradlew :core:modelCheck`, in CI and `scripts/reproduce.sh`); bounded and abstract-time, not a proof — the paper says so. Not reviewed by a specialist (see the independent-audit item)
 - ⏳ 23 placeholders (\tbm/\draftnote) left in segue_tmc.tex
 
 ## Integrity, ethics, legal (ETHICS_AND_INTEGRITY.md, LEGAL_NOTES.md)

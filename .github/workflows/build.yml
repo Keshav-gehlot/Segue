@@ -43,6 +43,11 @@ jobs:
           diff <(grep -v '^cost,' core/build/results/security.csv) <(grep -v '^cost,' results/security.csv)
           python3 scripts/paper_tables.py --check
 
+      - name: Model-check the coordinator rules (two phones, bounded)
+        run: |
+          set -o pipefail
+          ./gradlew :core:modelCheck 2>&1 | tee modelcheck.log
+
       - name: Build the Android app
         run: |
           set -o pipefail
@@ -51,7 +56,7 @@ jobs:
       - name: Show errors
         if: failure()
         run: |
-          for f in tests.log experiments.log security.log app.log; do
+          for f in tests.log experiments.log security.log modelcheck.log app.log; do
             if [ -f "$f" ] && ! grep -q "BUILD SUCCESSFUL" "$f"; then python3 tools/ci/annotate.py "$f"; break; fi
           done
 

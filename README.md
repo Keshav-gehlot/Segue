@@ -35,6 +35,7 @@ TESTING.md  device test plan (vivo X80, iQOO 7, OnePlus Pad 3, realme Buds Air 8
 | Part | Status |
 |---|---|
 | `:core` | Self-tests pass (20 checks). Since the simulation was first reported: state export/import, `allowHandoffHere()`, and one fix found by the automated campaign (a target that crashed after stopping but before starting resumed a stale position instead of the transferred snapshot). The simulation was re-run with the fix: 24 of 120 rows moved by one or two attempts; pooled dual playback and the paper's tables are unchanged. `results/` holds the re-run. |
+| Coordinator rules R1–R6 | **Bounded model check** of the real `HandoffCoordinator` for two phones (`./gradlew :core:modelCheck`, `core/src/test/.../ModelCheck.kt`, about 5 min): every interleaving of requests, message loss, duplication and reordering, timers, player completions and coordinator crash/restart. No dual playback is reachable under safe-pause (2 transactions, 2.34 M states; 1 transaction with a crash per phone, 28,023 states) or rollback (2 transactions, 2.33 M states; 1 transaction with a source crash, 6,645 states). It finds the paper's two known hazards (orphaned player under rollback, and the freshness ablation) and a planted fault (transfer before the source's pause, R3). Bounded, abstract time, no R7/claims. |
 | `:engine` | 90 end-to-end checks pass, with simulated phones on a virtual clock running the real handshake, AES-GCM channel, coordinator and file persistence (`./gradlew :engine:selfTest`). They include a full *Quick check* campaign run against ground truth, the log export, reconnection with Nearby-like discovery (one report per session, one-sided discovery), and the Spotify controller against a model of Spotify Connect (one account and two accounts). |
 | Android app (`:app`, including the Compose UI and the Nearby Connections binding) | **Builds.** GitHub Actions compiles it against the real libraries and produces a debug APK on every push (first green build: 16 Nov 2026). |
 | Earbuds tab (`:buds`, realme Buds control from RealBuds) | **Builds** in CI (first green build: 12 Dec 2026, Segue 0.6.0). Not yet run against the earbuds from Segue. The protocol behaviour comes from RealBuds' notes and one RealBuds log from our Buds Air 8; see `buds/README.md`. |
@@ -73,7 +74,7 @@ scripts/reproduce.sh        # JDK 17+, Python 3, pdflatex, pdfinfo; SKIP_PAPER=1
 ```
 
 It runs the 20 protocol self-tests, the handoff simulation (5 variants x 24 settings x 50,000 trials,
-about 1 min on 2 cores) and the security tests, compares their output with `results/`, checks every
+about 1 min on 2 cores), the security tests and the bounded model check (about 5 min), compares their output with `results/`, checks every
 number in the paper's simulation and security tables against those files
 (`scripts/paper_tables.py --check`), redraws the figures at 300 dpi and builds the four PDFs.
 Python packages are pinned in `scripts/requirements.txt`. CI runs the same checks on every push.
